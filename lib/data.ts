@@ -1,5 +1,18 @@
 import { NavItem, Skill, Experience, Project, Stat } from '@/types';
 
+export const contact = {
+  email: 'shazib.shahriyar@gmail.com',
+  phone: '+8801956424568',
+  location: 'Gazipur, Dhaka, Bangladesh',
+  resume: '/resume.pdf',
+};
+
+export const socials = [
+  { label: 'GitHub', href: 'https://github.com/Shahriyar-Shazib' },
+  { label: 'GitLab', href: 'https://gitlab.com/Shahriyar-Shazib-0' },
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/shahriyar-shazib-b8aa55163/' },
+];
+
 export const navItems: NavItem[] = [
   { label: 'About', href: '#about' },
   { label: 'Skills', href: '#skills' },
@@ -193,21 +206,33 @@ export const projects: Project[] = [
   },
   {
     id: 'ssppos',
-    status: 'production',
-    accent: 'amber',
     title: 'SSPPOS',
-    description: 'A comprehensive Point of Sale system with inventory management and reporting.',
+    description:
+      'In-house point of sale system for a US technology retailer.',
     longDescription:
-      'SSPPOS is a feature-rich, production-grade Point of Sale system built for retail environments. It handles real-time inventory tracking, multi-branch support, sales analytics, purchase management, and detailed financial reporting. The system supports role-based access control and integrates with receipt printers.',
-    technologies: ['Laravel', 'MySQL', 'JavaScript', 'jQuery', 'Bootstrap'],
+      'SSPPOS is an in-house point-of-sale solution built and maintained for Smartphone Depot Inc., a US-based technology retailer. A React front end backed by a Laravel API handles sales, inventory and reporting, with Redux and Redux-Saga managing client state and side effects, and Laravel Sanctum securing the API.',
+    technologies: [
+      'React',
+      'Laravel',
+      'Redux',
+      'Redux-Saga',
+      'Axios',
+      'Sanctum API',
+      'cPanel',
+      'Postman',
+      'Git',
+    ],
     category: 'enterprise',
     featured: true,
+    year: '2022',
+    status: 'production',
+    accent: 'amber',
     highlights: [
       'Real-time inventory tracking across multiple branches',
-      'Detailed sales & profit/loss reporting',
+      'Sales and profit/loss reporting',
       'Role-based access control (Admin, Manager, Cashier)',
-      'Barcode scanner integration',
-      'Daily/Monthly/Yearly analytics dashboard',
+      'Token-authenticated REST API secured with Laravel Sanctum',
+      'Redux-Saga for asynchronous side effects',
     ],
   },
   {
@@ -229,57 +254,72 @@ export const projects: Project[] = [
     ],
   },
   {
-    id: 'brookfield-search',
-    status: 'production',
-    accent: 'violet',
-    title: 'Brookfield Search',
-    description: 'A recruitment and talent acquisition platform for modern HR teams.',
+    id: 'central-recruitment',
+    title: 'Central Recruitment',
+    description:
+      'Overseas recruitment agency site with an ORMS passport management system behind it.',
     longDescription:
-      'Brookfield Search is a full-featured recruitment platform that streamlines the hiring pipeline from job posting to candidate selection. Features include applicant tracking, interview scheduling, and automated email notifications.',
-    technologies: ['Laravel', 'PHP', 'MySQL', 'JavaScript'],
-    category: 'web',
+      'Central Recruitment Agency Ltd is a government-licensed overseas recruitment agency. The public site covers talent acquisition, global mobility, consulting and managed solutions, with job search for candidates and separate user and back-office logins. Behind it runs ORMS, the passport management system that handles applicant documents through the recruitment pipeline \u2014 originally built on PHP 5 and Laravel 8, which I migrated to PHP 8.3 and Laravel 12 while preserving the business logic, and which I continue to own through bug fixes, feature work and version upgrades.',
+    technologies: ['Laravel 12', 'PHP 8.3', 'MySQL', 'JavaScript', 'jQuery', 'Git'],
+    category: 'enterprise',
     featured: true,
+    year: '2023 \u2014 present',
+    status: 'production',
+    accent: 'emerald',
+    image: '/projects/centralrecruitment.webp',
+    live: 'https://centralrecruitment.net/',
     highlights: [
-      'Complete Applicant Tracking System (ATS)',
-      'Automated email communication pipeline',
-      'Interview scheduling and calendar integration',
-      'Admin analytics for recruitment KPIs',
+      'Ongoing maintenance and lifecycle ownership of a live recruitment platform',
+      'Led migration from PHP 5 / Laravel 8 to PHP 8.3 / Laravel 12 with business logic intact',
+      'ORMS passport management across the applicant document pipeline',
+      'Separate candidate, client and back-office access paths',
+      'Job search and vacancy registration for candidates and employers',
+      'Continuous bug fixes, feature updates and version upgrades',
+    ],
+  },
+  {
+    id: 'brookfield-search',
+    title: 'Brookfield Group',
+    description:
+      'Job listing platform for a UK construction recruitment specialist.',
+    longDescription:
+      'Brookfield Group is a job listing site built with Laravel for a UK recruitment firm specialising in construction. Candidates search vacancies by job title, keyword and sector and upload a CV; employers register vacancies from the same platform. Trending sectors cover mechanical, electrical, civils and new build.',
+    technologies: ['Laravel', 'cPanel', 'MySQL', 'JavaScript', 'jQuery', 'Git'],
+    category: 'web',
+    featured: false,
+    year: '2023',
+    status: 'production',
+    accent: 'sky',
+    image: '/projects/brookfield.webp',
+    live: 'https://brookfieldsearch.co.uk/',
+    highlights: [
+      'Vacancy search by job title, keyword and sector',
+      'CV upload for candidates',
+      'Vacancy registration for employers',
+      'Sector-based browsing across construction disciplines',
     ],
   },
   {
     id: 'central-aviation',
-    status: 'production',
-    accent: 'sky',
     title: 'Central Aviation',
-    description: 'Aviation management portal for flight operations and scheduling.',
+    description:
+      'Tourism agency platform for tour bookings and Hajj/Umrah reservations.',
     longDescription:
-      'A web-based aviation management system designed to streamline flight operations, crew scheduling, maintenance logs, and compliance tracking. The system features a real-time dashboard for operations managers.',
-    technologies: ['Laravel', 'MySQL', 'React', 'REST API'],
-    category: 'enterprise',
-    featured: false,
-    highlights: [
-      'Flight operations management dashboard',
-      'Crew scheduling & availability tracking',
-      'Maintenance log with compliance alerts',
-      'Role-based crew access portal',
-    ],
-  },
-  {
-    id: 'raifa-mini-mart',
-    status: 'production',
-    accent: 'emerald',
-    title: 'Raifa Mini Mart',
-    description: 'E-commerce and inventory management system for retail mini mart.',
-    longDescription:
-      'Raifa Mini Mart is a complete retail management solution combining e-commerce capabilities with robust inventory management, supplier management, and customer loyalty programs.',
-    technologies: ['Laravel', 'MySQL', 'JavaScript', 'Bootstrap'],
+      'Central Aviation is a tourism agency web application covering the full booking journey: visitors browse tour packages by type and destination, apply online, and the agency manages bookings and packages from the back office. Alongside general travel it handles Hajj and Umrah reservations, which carry their own pilgrimage-specific requirements and scheduling.',
+    technologies: ['Laravel', 'jQuery', 'JavaScript', 'MySQL', 'cPanel', 'Git'],
     category: 'web',
     featured: false,
+    year: '2023',
+    status: 'production',
+    accent: 'emerald',
+    image: '/projects/centralaviation.webp',
+    live: 'https://centralaviation.org/',
     highlights: [
-      'Product catalog with category management',
-      'Online ordering with delivery tracking',
-      'Supplier and purchase order management',
-      'Customer loyalty & rewards system',
+      'Tour package browsing by tour type and destination country',
+      'Online booking applications for tours and travel',
+      'Hajj and Umrah reservation handling',
+      'Back-office management of bookings and packages',
+      'Destination and blog content sections',
     ],
   },
 ];

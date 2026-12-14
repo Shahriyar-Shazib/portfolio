@@ -3,6 +3,8 @@
 import { useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
 import { Code2, Layers, Rocket, Users } from 'lucide-react';
+import { contact } from '@/lib/data';
+import { asset } from '@/lib/utils';
 
 const highlights = [
   {
@@ -99,7 +101,7 @@ export default function About() {
               <a href="#contact" className="btn-primary">
                 Get In Touch
               </a>
-              <a href="/resume.pdf" download className="btn-secondary">
+              <a href={asset(contact.resume)} download className="btn-secondary">
                 Resume
               </a>
             </motion.div>

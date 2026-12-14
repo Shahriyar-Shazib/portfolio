@@ -1,7 +1,7 @@
 'use client';
 
 import { Code2, Github, Gitlab, Linkedin, Mail, Heart } from 'lucide-react';
-import { navItems } from '@/lib/data';
+import { contact, navItems, socials } from '@/lib/data';
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
@@ -59,10 +59,12 @@ export default function Footer() {
             </h4>
             <div className="space-y-3">
               {[
-                { icon: Github, label: 'GitHub', href: 'https://github.com/Shahriyar-Shazib' },
-                { icon: Gitlab, label: 'GitLab', href: 'https://gitlab.com/Shahriyar-Shazib-0' },
-                { icon: Linkedin, label: 'LinkedIn', href: 'https://www.linkedin.com/in/shahriyar-shazib-b8aa55163/' },
-                { icon: Mail, label: 'Email', href: 'mailto:shazib.shahriyar@gmail.com' },
+                ...socials.map((s) => ({
+                  icon: { GitHub: Github, GitLab: Gitlab, LinkedIn: Linkedin }[s.label] ?? Github,
+                  label: s.label,
+                  href: s.href,
+                })),
+                { icon: Mail, label: 'Email', href: `mailto:${contact.email}` },
               ].map(({ icon: Icon, label, href }) => (
                 <a
                   key={label}

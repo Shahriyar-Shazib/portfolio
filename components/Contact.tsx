@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react';
 import { motion, useInView } from 'framer-motion';
 import { Send, Mail, MapPin, Github, Linkedin, CheckCircle2, Loader2, PhoneCall, Gitlab } from 'lucide-react';
+import { contact } from '@/lib/data';
 
 export default function Contact() {
   const [formState, setFormState] = useState({
@@ -85,7 +86,7 @@ export default function Contact() {
               </h3>
               <div className="space-y-4">
                 <a
-                  href="mailto:shazib@example.com"
+                  href={`mailto:${contact.email}`}
                   className="flex items-center gap-3 text-sm text-white/60 hover:text-white/90 transition-colors group"
                 >
                   <div className="w-9 h-9 rounded-xl bg-violet-500/10 border border-violet-500/20 flex items-center justify-center group-hover:bg-violet-500/20 transition-colors">
@@ -93,7 +94,7 @@ export default function Contact() {
                   </div>
                   <div>
                     <div className="text-xs text-white/30 mb-0.5">Email</div>
-                    <div>shazib.shahriyar@gmail.com</div>
+                    <div>{contact.email}</div>
                   </div>
                 </a>
 
@@ -103,7 +104,7 @@ export default function Contact() {
                   </div>
                   <div>
                     <div className="text-xs text-white/30 mb-0.5">Mobile</div>
-                    <div>+8801956424568</div>
+                    <div>{contact.phone}</div>
                   </div>
                 </div>
 
@@ -113,7 +114,7 @@ export default function Contact() {
                   </div>
                   <div>
                     <div className="text-xs text-white/30 mb-0.5">Location</div>
-                    <div>Dhaka, Bangladesh</div>
+                    <div>{contact.location}</div>
                   </div>
                 </div>
               </div>

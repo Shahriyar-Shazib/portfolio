@@ -3,7 +3,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import Image from 'next/image';
-import { ArrowDown, Download, Github, Linkedin, Mail, Sparkles } from 'lucide-react';
+import { ArrowDown, Download, Github, Gitlab, Linkedin, Mail, Sparkles } from 'lucide-react';
+import { contact, socials } from '@/lib/data';
+import { asset } from '@/lib/utils';
 
 const TYPED_STRINGS = [
   'Laravel Specialist',
@@ -209,7 +211,7 @@ export default function Hero() {
                 <ArrowDown className="w-4 h-4" />
               </a>
               <a
-                href="/resume.pdf"
+                href={asset(contact.resume)}
                 download
                 className="btn-secondary"
               >
@@ -226,15 +228,18 @@ export default function Hero() {
               className="flex items-center gap-4"
             >
               {[
-                { icon: Github, href: 'https://github.com/shazib', label: 'GitHub' },
-                { icon: Linkedin, href: 'https://linkedin.com/in/shazib', label: 'LinkedIn' },
-                { icon: Mail, href: 'mailto:shazib@example.com', label: 'Email' },
+                ...socials.map((s) => ({
+                  icon: { GitHub: Github, GitLab: Gitlab, LinkedIn: Linkedin }[s.label] ?? Github,
+                  href: s.href,
+                  label: s.label,
+                })),
+                { icon: Mail, href: `mailto:${contact.email}`, label: 'Email' },
               ].map(({ icon: Icon, href, label }) => (
                 <a
                   key={label}
                   href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  target={href.startsWith('http') ? '_blank' : undefined}
+                  rel={href.startsWith('http') ? 'noopener noreferrer' : undefined}
                   aria-label={label}
                   className="w-10 h-10 rounded-xl glass border border-white/10 flex items-center justify-center text-white/50 hover:text-white hover:border-violet-500/30 hover:bg-violet-500/10 transition-all duration-200"
                 >

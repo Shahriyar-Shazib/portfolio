@@ -5,7 +5,7 @@ import Image from 'next/image';
 import { motion, useInView, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { ExternalLink, Github, X, CheckCircle2, ArrowUpRight, FlaskConical } from 'lucide-react';
 import { projects } from '@/lib/data';
-import { cn } from '@/lib/utils';
+import { asset, cn } from '@/lib/utils';
 import type { Project, ProjectAccent } from '@/types';
 
 type Filter = 'all' | Project['category'];
@@ -73,15 +73,7 @@ function accentOf(project: Project) {
   return ACCENTS[project.accent ?? 'violet'];
 }
 
-const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
 
-/**
- * next/image leaves src untouched when `unoptimized` is set, so a root-relative
- * path would miss the site's basePath and 404 on GitHub Pages.
- */
-function asset(src: string) {
-  return `${BASE_PATH}${src}`;
-}
 
 /** "Investors Voice" -> "IV", "NewsPulse" -> "NP", "SSPPOS" -> "SS". */
 function monogram(title: string) {

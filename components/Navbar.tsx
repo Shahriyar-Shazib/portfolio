@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X, Code2 } from 'lucide-react';
-import { navItems } from '@/lib/data';
+import { contact, navItems } from '@/lib/data';
 import { cn } from '@/lib/utils';
 
 export default function Navbar() {
@@ -104,7 +104,7 @@ export default function Navbar() {
           {/* CTA */}
           <div className="hidden md:flex items-center gap-3">
             <motion.a
-              href="mailto:shazib@example.com"
+              href={`mailto:${contact.email}`}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.6 }}
