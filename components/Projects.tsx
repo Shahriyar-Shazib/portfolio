@@ -75,7 +75,7 @@ function accentOf(project: Project) {
 
 
 
-/** "Investors Voice" -> "IV", "NewsPulse" -> "NP", "SSPPOS" -> "SS". */
+/** "Central Recruitment" -> "CR", "NewsPulse" -> "NP", "SSPPOS" -> "SS". */
 function monogram(title: string) {
   const words = title.trim().split(/\s+/);
   if (words.length > 1) {

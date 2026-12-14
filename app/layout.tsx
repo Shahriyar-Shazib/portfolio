@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
 import './globals.css';
+import { socials } from '@/lib/data';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -77,14 +78,24 @@ export default function RootLayout({
               '@type': 'Person',
               name: 'Shahriyar Shazib',
               url: 'https://shazib.dev',
-              jobTitle: 'Software Engineer',
+              jobTitle: 'Web Application Developer',
               worksFor: { '@type': 'Organization', name: 'Analyzen Bangladesh Ltd' },
-              knowsAbout: ['Laravel', 'PHP', 'React', 'JavaScript', 'MySQL', 'AWS'],
+              knowsAbout: ['Laravel', 'PHP', 'React', 'JavaScript', 'MySQL'],
+              sameAs: socials.map((s) => s.href),
               alumniOf: [
-                { '@type': 'Organization', name: 'GeeksnTechnology Ltd' },
-                { '@type': 'Organization', name: 'E-Soft BD' },
-                { '@type': 'Organization', name: 'Analyzen Bangladesh Ltd' },
+                {
+                  '@type': 'CollegeOrUniversity',
+                  name: 'American International University-Bangladesh',
+                },
               ],
+              workLocation: {
+                '@type': 'Place',
+                address: {
+                  '@type': 'PostalAddress',
+                  addressLocality: 'Dhaka',
+                  addressCountry: 'BD',
+                },
+              },
             }),
           }}
         />
