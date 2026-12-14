@@ -1,7 +1,13 @@
 'use client';
 
-import { Code2, Github, Gitlab, Linkedin, Mail, Heart } from 'lucide-react';
+import { Github, Gitlab, Linkedin, Mail } from 'lucide-react';
 import { contact, navItems, socials } from '@/lib/data';
+
+const ICONS: Record<string, typeof Github> = {
+  GitHub: Github,
+  GitLab: Gitlab,
+  LinkedIn: Linkedin,
+};
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
@@ -11,39 +17,40 @@ export default function Footer() {
     if (el) el.scrollIntoView({ behavior: 'smooth' });
   };
 
-  return (
-    <footer className="relative pt-16 pb-8 px-4 sm:px-6 lg:px-8 border-t border-white/5">
-      {/* Top glow */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-64 h-px bg-gradient-to-r from-transparent via-violet-500/40 to-transparent" />
+  const links = [
+    ...socials.map((s) => ({
+      icon: ICONS[s.label] ?? Github,
+      label: s.label,
+      href: s.href,
+    })),
+    { icon: Mail, label: 'Email', href: `mailto:${contact.email}` },
+  ];
 
+  return (
+    <footer className="hairline-t relative px-5 pb-10 pt-20 sm:px-8 lg:px-12">
       <div className="container-inner">
-        <div className="grid sm:grid-cols-3 gap-10 mb-12">
-          {/* Brand */}
-          <div className="sm:col-span-1">
-            <div className="flex items-center gap-2.5 mb-4">
-              <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-violet-500 to-indigo-600 flex items-center justify-center">
-                <Code2 className="w-4 h-4 text-white" strokeWidth={2.5} />
-              </div>
-              <span className="font-bold text-white/90">
-                shazib<span className="text-violet-400">.dev</span>
-              </span>
-            </div>
-            <p className="text-sm text-white/40 leading-relaxed max-w-xs">
-              Full Stack Developer specializing in Laravel & React. Building production-grade systems since 2021.
+        <div className="grid gap-12 sm:grid-cols-3">
+          {/* Brand. The old monogram read "shazib.dev", a domain that is not
+              his; this matches the navbar wordmark instead. */}
+          <div>
+            <span className="font-display text-2xl lowercase tracking-display text-ink">
+              shazib<span className="text-amber">.</span>
+            </span>
+            <p className="mt-5 max-w-xs text-sm leading-relaxed text-readable">
+              Web Application Developer specializing in Laravel &amp; React. Building
+              production-grade systems since 2021.
             </p>
           </div>
 
-          {/* Navigation */}
           <div>
-            <h4 className="text-xs font-semibold text-white/50 uppercase tracking-widest mb-4">
-              Navigation
-            </h4>
-            <ul className="space-y-2">
+            <h4 className="label hairline-b block pb-4">Navigation</h4>
+            <ul>
               {navItems.map((item) => (
                 <li key={item.href}>
                   <button
+                    type="button"
                     onClick={() => handleNavClick(item.href)}
-                    className="text-sm text-white/40 hover:text-white/80 transition-colors"
+                    className="block py-2 text-sm text-readable transition-colors duration-300 ease-echo hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--amber)]"
                   >
                     {item.label}
                   </button>
@@ -52,43 +59,33 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Contact */}
           <div>
-            <h4 className="text-xs font-semibold text-white/50 uppercase tracking-widest mb-4">
-              Connect
-            </h4>
-            <div className="space-y-3">
-              {[
-                ...socials.map((s) => ({
-                  icon: { GitHub: Github, GitLab: Gitlab, LinkedIn: Linkedin }[s.label] ?? Github,
-                  label: s.label,
-                  href: s.href,
-                })),
-                { icon: Mail, label: 'Email', href: `mailto:${contact.email}` },
-              ].map(({ icon: Icon, label, href }) => (
+            <h4 className="label hairline-b block pb-4">Connect</h4>
+            {links.map(({ icon: Icon, label, href }) => {
+              const external = href.startsWith('http');
+              return (
                 <a
                   key={label}
                   href={href}
-                  target={href.startsWith('http') ? '_blank' : undefined}
-                  rel={href.startsWith('http') ? 'noopener noreferrer' : undefined}
-                  className="flex items-center gap-2.5 text-sm text-white/40 hover:text-white/80 transition-colors group"
+                  target={external ? '_blank' : undefined}
+                  rel={external ? 'noopener noreferrer' : undefined}
+                  className="group flex items-center gap-3 py-2 text-sm text-readable transition-colors duration-300 ease-echo hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--amber)]"
                 >
-                  <Icon className="w-4 h-4 group-hover:text-violet-400 transition-colors" />
+                  <Icon
+                    className="h-4 w-4 transition-colors duration-300 ease-echo group-hover:text-amber"
+                    aria-hidden="true"
+                  />
                   {label}
+                  {external && <span className="sr-only">(opens in a new tab)</span>}
                 </a>
-              ))}
-            </div>
+              );
+            })}
           </div>
         </div>
 
-        {/* Bottom */}
-        <div className="pt-6 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p className="text-xs text-white/25">
-            © {currentYear} Shahriyar Shazib. All rights reserved.
-          </p>
-          <p className="text-xs text-white/25 flex items-center gap-1.5">
-            Built with <Heart className="w-3 h-3 text-rose-500 fill-rose-500" /> using Next.js & Tailwind CSS
-          </p>
+        <div className="hairline-t mt-16 flex flex-col items-center justify-between gap-3 pt-7 sm:flex-row">
+          <p className="label">© {currentYear} Shahriyar Shazib. All rights reserved.</p>
+          <p className="label">Built with Next.js &amp; Tailwind CSS</p>
         </div>
       </div>
     </footer>

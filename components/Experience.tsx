@@ -41,10 +41,16 @@ export default function Experience() {
               <div className="flex items-start gap-3">
                 <span className="label whitespace-nowrap !text-ink">{exp.period}</span>
                 {exp.current && (
-                  <span
-                    className="mt-1.5 inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-amber"
-                    aria-label="Current role"
-                  />
+                  <>
+                    {/* aria-label is prohibited on a bare span: with no role it
+                        has nothing to label, so screen readers may drop it.
+                        The dot is decoration; the text carries the meaning. */}
+                    <span
+                      className="mt-1.5 inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-amber"
+                      aria-hidden="true"
+                    />
+                    <span className="sr-only">Current role</span>
+                  </>
                 )}
               </div>
 

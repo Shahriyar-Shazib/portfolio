@@ -107,7 +107,13 @@ export default function Hero() {
   // Under reduced motion the portal renders in its final, open state: the
   // hooks below still run unconditionally, they just read a constant.
   const settled = useMotionValue(1);
+  const joined = useMotionValue(0);
   const p = reduce ? settled : scrollYProgress;
+  // The split is the one transform whose end state is wrong at rest: it pulls
+  // the halves of the name apart, so a settled value of 1 would leave someone
+  // on reduced motion reading "SHAH RIYAR". It gets its own source, pinned to
+  // the joined state, while everything else still settles open.
+  const splitP = reduce ? joined : scrollYProgress;
 
   // The portal: a centred column of the portrait that widens to full bleed.
   // 27% leaves a ~170px column on a 375px screen, too narrow to read as a
@@ -125,10 +131,12 @@ export default function Hero() {
   const clipPath = useMotionTemplate`inset(0 ${inset}% 0 ${inset}%)`;
   const imageScale = useTransform(p, [0, 1], [1.15, 1]);
   const duotoneOpacity = useTransform(p, [0, 1], [0, 0.4]);
-  const wordScale = useTransform(p, [0, 1], [1, 1.12]);
-  const wordTracking = useTransform(p, [0, 1], ['0em', '-0.05em']);
-  const splitLeft = useTransform(p, [0, 1], [0, -60]);
-  const splitRight = useTransform(p, [0, 1], [0, 60]);
+  // Same reasoning: at rest the name should sit at its natural size and
+  // tracking, not at the zoomed end of the scroll.
+  const wordScale = useTransform(splitP, [0, 1], [1, 1.12]);
+  const wordTracking = useTransform(splitP, [0, 1], ['0em', '-0.05em']);
+  const splitLeft = useTransform(splitP, [0, 1], [0, -60]);
+  const splitRight = useTransform(splitP, [0, 1], [0, 60]);
   const detailOpacity = useTransform(p, [0, 0.45, 1], [0, 0, 1]);
   const hintOpacity = useTransform(p, [0, 0.25], [1, 0]);
 
