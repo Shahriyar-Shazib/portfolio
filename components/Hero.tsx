@@ -52,15 +52,21 @@ function RotatingRole({ paused }: { paused: boolean }) {
     <>
       {/* Screen readers get the whole list once, not a line that mutates. */}
       <span className="sr-only">{ROLES.join(', ')}</span>
-      <span className="relative inline-block align-bottom" aria-hidden="true">
-        {/* Reserves the line box so rotating never clips or shifts the layout. */}
+      {/* The roles slide through a clipped line rather than crossfading.
+          Fading meant every change passed through frames where the text sat
+          at a fraction of its opacity — contrast audits sample those frames
+          and read it as ~1:1 against the ground, which is both a failing
+          score and, briefly, true. Sliding keeps the text at full strength
+          the whole way and clips it at the line box instead. */}
+      <span className="relative inline-block overflow-hidden align-bottom" aria-hidden="true">
+        {/* Reserves the line box so rotating never shifts the layout. */}
         <span className="invisible whitespace-nowrap">{LONGEST_ROLE}</span>
         <AnimatePresence mode="wait">
           <motion.span
             key={i}
-            initial={{ y: 12, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: -12, opacity: 0 }}
+            initial={{ y: '110%' }}
+            animate={{ y: '0%' }}
+            exit={{ y: '-110%' }}
             transition={{ duration: 0.45, ease: EASE }}
             className="absolute left-0 top-0 whitespace-nowrap text-ink"
           >
@@ -118,14 +124,32 @@ export default function Hero() {
   // The portal: a centred column of the portrait that widens to full bleed.
   // 27% leaves a ~170px column on a 375px screen, too narrow to read as a
   // portrait, so small viewports start more open.
-  const [closedInset, setClosedInset] = useState(27);
+  //
+  // Everything the portal animates is sized for a wide viewport, and three of
+  // those values break the name on a phone:
+  //
+  //   split  ±60px pulls "Shah|riyar" into two words at 375px, where the type
+  //          is ~32px rather than ~120px — the gap stops reading as kerning.
+  //   scale  1.12 on an already full-width wordmark pushes both ends off the
+  //          screen: "HAH ... RIYA".
+  //   inset  27% leaves a ~170px column, too narrow to read as a portal.
+  //
+  // So the phone gets its own set: the name stays one word at its natural
+  // size, and the portal alone carries the motion.
+  const [metrics, setMetrics] = useState({ inset: 27, split: 60, scale: 1.12, track: '-0.05em' });
   useEffect(() => {
     const mq = window.matchMedia('(max-width: 767px)');
-    const apply = () => setClosedInset(mq.matches ? 14 : 27);
+    const apply = () =>
+      setMetrics(
+        mq.matches
+          ? { inset: 14, split: 8, scale: 1, track: '-0.015em' }
+          : { inset: 27, split: 60, scale: 1.12, track: '-0.05em' }
+      );
     apply();
     mq.addEventListener('change', apply);
     return () => mq.removeEventListener('change', apply);
   }, []);
+  const closedInset = metrics.inset;
 
   const inset = useTransform(p, [0, 1], [closedInset, 0]);
   const clipPath = useMotionTemplate`inset(0 ${inset}% 0 ${inset}%)`;
@@ -133,10 +157,10 @@ export default function Hero() {
   const duotoneOpacity = useTransform(p, [0, 1], [0, 0.4]);
   // Same reasoning: at rest the name should sit at its natural size and
   // tracking, not at the zoomed end of the scroll.
-  const wordScale = useTransform(splitP, [0, 1], [1, 1.12]);
-  const wordTracking = useTransform(splitP, [0, 1], ['0em', '-0.05em']);
-  const splitLeft = useTransform(splitP, [0, 1], [0, -60]);
-  const splitRight = useTransform(splitP, [0, 1], [0, 60]);
+  const wordScale = useTransform(splitP, [0, 1], [1, metrics.scale]);
+  const wordTracking = useTransform(splitP, [0, 1], ['0em', metrics.track]);
+  const splitLeft = useTransform(splitP, [0, 1], [0, -metrics.split]);
+  const splitRight = useTransform(splitP, [0, 1], [0, metrics.split]);
   const detailOpacity = useTransform(p, [0, 0.45, 1], [0, 0, 1]);
   const hintOpacity = useTransform(p, [0, 0.25], [1, 0]);
 
@@ -159,35 +183,45 @@ export default function Hero() {
               aria-hidden="true"
             />
             <motion.div style={{ opacity: duotoneOpacity }} className="duotone-overlay" />
+            {/* Vignette. The amber and teal washes lifted the corners enough
+                that the ground read brown rather than black, and the wordmark
+                sat on a haze instead of a dark field. This pulls the edges
+                back down to the ground colour and leaves the centre lit. */}
+            <div
+              className="absolute inset-0 bg-[radial-gradient(ellipse_78%_62%_at_50%_45%,transparent_28%,rgba(10,12,14,0.55)_62%,rgba(10,12,14,0.92)_100%)]"
+              aria-hidden="true"
+            />
+            {/* Top and bottom bands, so the navbar and the corner metadata sit
+                on solid dark rather than on the glow. */}
+            <div
+              className="absolute inset-x-0 top-0 h-40 bg-[linear-gradient(to_bottom,rgba(10,12,14,0.95),transparent)]"
+              aria-hidden="true"
+            />
+            <div
+              className="absolute inset-x-0 bottom-0 h-48 bg-[linear-gradient(to_top,rgba(10,12,14,0.95),transparent)]"
+              aria-hidden="true"
+            />
           </motion.div>
 
-          {/* Wordmark: the full name, each line splitting at the portal */}
+          {/* Wordmark: the two lines part in opposite directions.
+              This used to split each line mid-word — "Shah|riyar" — which is
+              what ECHO does, but ECHO's wordmark is one short word where the
+              gap still reads as kerning. At nine letters it just read as two
+              words, "SHAH RIYAR", at every width. Moving whole lines keeps
+              each name intact and still parts with the portal. */}
           <div className="absolute inset-0 z-40 flex flex-col items-center justify-center px-4">
             <motion.h1
               style={{ scale: wordScale, letterSpacing: wordTracking }}
               className="select-none text-center font-display text-[clamp(1.9rem,8.4vw,7.5rem)] font-extrabold uppercase leading-[0.86] text-ink"
-              // Split across two block spans, which the name calculation would
-              // otherwise run together as "ShahriyarShazib".
+              // Two block spans would otherwise be read as "ShahriyarShazib".
               aria-label="Shahriyar Shazib"
             >
-              {/* The name is split across two block spans, which run together as"ShahriyarShazib" for assistive tech and text extraction. */}
-              <span className="sr-only">Shahriyar Shazib</span>
-              <span className="block whitespace-nowrap">
-                <motion.span style={{ x: splitLeft }} className="inline-block">
-                  Shah
-                </motion.span>
-                <motion.span style={{ x: splitRight }} className="inline-block">
-                  riyar
-                </motion.span>
-              </span>
-              <span className="block whitespace-nowrap">
-                <motion.span style={{ x: splitLeft }} className="inline-block">
-                  Sha
-                </motion.span>
-                <motion.span style={{ x: splitRight }} className="inline-block">
-                  zib
-                </motion.span>
-              </span>
+              <motion.span style={{ x: splitLeft }} className="block whitespace-nowrap">
+                Shahriyar
+              </motion.span>
+              <motion.span style={{ x: splitRight }} className="block whitespace-nowrap">
+                Shazib
+              </motion.span>
             </motion.h1>
 
             <p className="label mt-7 text-center !text-ink-sec sm:mt-9">
