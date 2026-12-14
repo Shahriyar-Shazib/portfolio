@@ -1,7 +1,6 @@
 'use client';
 
 import { useRef, useState, useEffect } from 'react';
-import Image from 'next/image';
 import {
   motion,
   AnimatePresence,
@@ -137,29 +136,20 @@ export default function Hero() {
       {/* Scroll track: the stage sticks while this scrolls past. */}
       <div ref={trackRef} className="relative h-[200vh]">
         <div className="sticky top-0 h-screen w-full overflow-hidden bg-ground">
-          {/* Portrait, revealed through a widening centre column */}
+          {/* Typographic ground: the wordmark is the subject, not a backdrop */}
           <motion.div style={{ clipPath }} className="absolute inset-0 z-10">
-            <motion.div style={{ scale: imageScale }} className="absolute inset-0">
-              <Image
-                src={asset('/hero-portrait.webp')}
-                alt="Shahriyar Shazib"
-                fill
-                priority
-                sizes="100vw"
-                className="object-cover object-[center_12%]"
-              />
-            </motion.div>
+            <div className="absolute inset-0 bg-ground-sec" aria-hidden="true" />
+            <div className="grid-bg absolute inset-0" aria-hidden="true" />
+            <motion.div
+              style={{ scale: imageScale }}
+              className="absolute inset-0 bg-[radial-gradient(ellipse_60%_50%_at_50%_45%,rgba(232,145,60,0.16),transparent_70%)]"
+              aria-hidden="true"
+            />
+            <div
+              className="absolute inset-0 bg-[radial-gradient(ellipse_40%_40%_at_75%_80%,rgba(46,107,114,0.18),transparent_70%)]"
+              aria-hidden="true"
+            />
             <motion.div style={{ opacity: duotoneOpacity }} className="duotone-overlay" />
-            {/* Keeps the wordmark legible wherever it crosses the photo. */}
-            <div
-              className="absolute inset-0 bg-[linear-gradient(to_bottom,rgba(10,12,14,0.92)_0%,rgba(10,12,14,0.5)_28%,rgba(10,12,14,0.42)_55%,rgba(10,12,14,0.9)_100%)]"
-              aria-hidden="true"
-            />
-            {/* Desaturates the portrait so it reads as ground, not as subject. */}
-            <div
-              className="absolute inset-0 bg-ground/35 [backdrop-filter:grayscale(0.45)]"
-              aria-hidden="true"
-            />
           </motion.div>
 
           {/* Wordmark */}
