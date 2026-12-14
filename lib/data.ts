@@ -115,7 +115,7 @@ export const projects: Project[] = [
       'Freelance marketplace prototype connecting clients with vetted talent end to end.',
     longDescription:
       'WorkHub is a working prototype of a two-sided freelance marketplace, modelled on the hire-and-deliver flow of platforms like Upwork. It covers both halves of the market: clients post jobs, compare proposals and hire, while freelancers browse work and build a reviewed profile. The build focuses on the discovery and trust surfaces — category browsing, ranked talent profiles with job-success scoring, and a milestone-based escrow flow where funds are only released on client approval.',
-    technologies: ['React', 'Vite', 'TypeScript', 'Tailwind CSS', 'Vercel'],
+    technologies: ['React 19', 'React Router', 'Vite', 'Tailwind CSS', 'Lucide', 'Vercel'],
     category: 'web',
     featured: true,
     year: '2026',
@@ -138,7 +138,7 @@ export const projects: Project[] = [
       'Australian used-car marketplace prototype with online certified retail and trade-in.',
     longDescription:
       'DriveAU is a prototype for the Australian used-car market that merges two models in one storefront: a classic listings marketplace for dealers and private sellers, and a direct online retail channel for DriveAU Certified stock that buyers can reserve and have delivered. Inventory spans eight states and territories with filtering by make, model, price and location, plus a side-by-side comparison tool and an instant trade-in valuation that can be applied against the purchase.',
-    technologies: ['React', 'TypeScript', 'Tailwind CSS', 'Vercel'],
+    technologies: ['React 18', 'Tailwind CSS', 'Vercel'],
     category: 'web',
     featured: false,
     year: '2026',
