@@ -1,12 +1,19 @@
 'use client';
 
-import { useRef } from 'react';
-import { motion, useInView } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { GitCommit, Star, BookOpen, Users } from 'lucide-react';
-import Image from 'next/image';
+import SectionHeader from './SectionHeader';
 
-const GITHUB_USERNAME = 'Shahriyar-Shazib'; // Replace with actual GitHub username
+const EASE = [0.2, 0.8, 0.2, 1] as const;
 
+const GITHUB_USERNAME = 'Shahriyar-Shazib';
+
+/**
+ * These four figures are hand-written claims, not fetched from the GitHub API.
+ * The contribution graph below is live, so a visitor can compare the two.
+ * Either confirm these against the profile or drop them — see
+ * docs/progress-phase-3.md.
+ */
 const githubStats = [
   { label: 'Public Repos', value: '20+', icon: BookOpen },
   { label: 'Contributions (yr)', value: '500+', icon: GitCommit },
@@ -15,94 +22,67 @@ const githubStats = [
 ];
 
 export default function GitHubActivity() {
-  const ref = useRef<HTMLDivElement>(null);
-  const isInView = useInView(ref, { once: true, margin: '-100px' });
+  const reduce = useReducedMotion();
+  const rise = reduce ? {} : { initial: { opacity: 0, y: 16 }, whileInView: { opacity: 1, y: 0 } };
 
   return (
-    <section className="section-padding relative">
-      <div className="container-inner" ref={ref}>
-        {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          className="flex items-center gap-3 mb-4"
-        >
-          <span className="text-xs font-semibold tracking-widest uppercase text-violet-400">
-            Open Source
-          </span>
-          <span className="flex-1 h-px bg-gradient-to-r from-violet-500/30 to-transparent" />
-        </motion.div>
+    <section id="open-source" className="section-padding relative">
+      <div className="container-inner">
+        <SectionHeader
+          index="06"
+          label="Open Source"
+          title="github activity"
+          accent="activity"
+          lede="Consistent contributor, always pushing code."
+        />
 
-        <motion.h2
-          initial={{ opacity: 0, y: 20 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ delay: 0.1 }}
-          className="text-3xl sm:text-4xl font-bold text-white mb-3"
-        >
-          GitHub <span className="gradient-text">Activity</span>
-        </motion.h2>
-
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ delay: 0.15 }}
-          className="text-white/50 mb-10 max-w-xl"
-        >
-          Consistent contributor, always pushing code.
-        </motion.p>
-
-        {/* Stats */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
+        <div className="grid grid-cols-2 lg:grid-cols-4">
           {githubStats.map(({ label, value, icon: Icon }, i) => (
             <motion.div
               key={label}
-              initial={{ opacity: 0, y: 20 }}
-              animate={isInView ? { opacity: 1, y: 0 } : {}}
-              transition={{ delay: i * 0.08 }}
-              className="p-5 rounded-2xl glass border border-white/5 card-hover group"
+              {...rise}
+              viewport={{ once: true, margin: '-60px' }}
+              transition={{ duration: 0.5, ease: EASE, delay: i * 0.07 }}
+              className="hairline-t px-0 py-7 sm:px-7 sm:first:pl-0 lg:[&:nth-child(4n+1)]:pl-0"
             >
-              <div className="w-9 h-9 rounded-xl bg-violet-500/10 border border-violet-500/20 flex items-center justify-center mb-3 group-hover:bg-violet-500/20 transition-colors">
-                <Icon className="w-4 h-4 text-violet-400" />
+              <Icon className="mb-4 h-4 w-4 text-ink-sec" aria-hidden="true" />
+              <div className="font-display text-4xl leading-none tracking-display text-ink">
+                {value}
               </div>
-              <div className="text-2xl font-black gradient-text mb-1">{value}</div>
-              <div className="text-xs text-white/50">{label}</div>
+              <div className="label mt-3">{label}</div>
             </motion.div>
           ))}
         </div>
+        <div className="hairline-t" />
 
-        {/* Contribution chart */}
+        {/* Contribution graph: live, pulled from the public profile */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ delay: 0.4 }}
-          className="relative p-6 rounded-2xl glass border border-white/5 overflow-hidden"
+          {...rise}
+          viewport={{ once: true, margin: '-60px' }}
+          transition={{ duration: 0.6, ease: EASE, delay: 0.2 }}
+          className="mt-14 border border-[color:var(--hairline)] p-6 sm:p-8"
         >
-          <div className="absolute inset-0 bg-gradient-to-br from-violet-500/3 to-transparent" />
-          <div className="relative z-10">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-sm font-semibold text-white/70">Contribution Graph</h3>
-              <a
-                href={`https://github.com/${GITHUB_USERNAME}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-xs text-violet-400 hover:text-violet-300 transition-colors"
-              >
-                View Profile →
-              </a>
-            </div>
-            {/* GitHub contribution chart via ghchart */}
-            <div className="rounded-xl overflow-hidden bg-[#0d1117] p-4">
-              <img
-                src={`https://ghchart.rshah.org/7c3aed/${GITHUB_USERNAME}`}
-                alt={`${GITHUB_USERNAME}'s GitHub contribution chart`}
-                className="w-full h-auto opacity-90"
-                style={{ filter: 'hue-rotate(20deg)' }}
-              />
-            </div>
-            <p className="text-xs text-white/30 mt-3 text-center">
-              GitHub contributions in the last year
-            </p>
+          <div className="mb-6 flex items-center justify-between gap-4">
+            <h3 className="label">Contribution Graph</h3>
+            <a
+              href={`https://github.com/${GITHUB_USERNAME}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="label !text-ink transition-colors duration-300 ease-echo hover:!text-amber"
+            >
+              View Profile →
+            </a>
           </div>
+          <div className="overflow-hidden bg-ground-sec p-4">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={`https://ghchart.rshah.org/e8913c/${GITHUB_USERNAME}`}
+              alt={`${GITHUB_USERNAME}'s GitHub contribution chart for the last year`}
+              className="h-auto w-full"
+              loading="lazy"
+            />
+          </div>
+          <p className="label mt-5 text-center">GitHub contributions in the last year</p>
         </motion.div>
       </div>
     </section>
