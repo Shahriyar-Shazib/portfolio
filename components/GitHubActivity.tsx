@@ -1,7 +1,6 @@
 'use client';
 
 import { motion, useReducedMotion } from 'framer-motion';
-import { GitCommit, Star, BookOpen, Users } from 'lucide-react';
 import SectionHeader from './SectionHeader';
 
 const EASE = [0.2, 0.8, 0.2, 1] as const;
@@ -9,18 +8,12 @@ const EASE = [0.2, 0.8, 0.2, 1] as const;
 const GITHUB_USERNAME = 'Shahriyar-Shazib';
 
 /**
- * These four figures are hand-written claims, not fetched from the GitHub API.
- * The contribution graph below is live, so a visitor can compare the two.
- * Either confirm these against the profile or drop them — see
- * docs/progress-phase-3.md.
+ * This section deliberately carries no hand-written counts. It used to claim
+ * "20+ repos / 500+ contributions / 50+ stars / 30+ followers" as constants,
+ * none of them fetched from anywhere — sitting directly above a live graph and
+ * a link to the real profile, where any visitor could check them in one click.
+ * The graph below is the real record, so it stands on its own.
  */
-const githubStats = [
-  { label: 'Public Repos', value: '20+', icon: BookOpen },
-  { label: 'Contributions (yr)', value: '500+', icon: GitCommit },
-  { label: 'Stars Earned', value: '50+', icon: Star },
-  { label: 'Followers', value: '30+', icon: Users },
-];
-
 export default function GitHubActivity() {
   const reduce = useReducedMotion();
   const rise = reduce ? {} : { initial: { opacity: 0, y: 16 }, whileInView: { opacity: 1, y: 0 } };
@@ -36,33 +29,13 @@ export default function GitHubActivity() {
           lede="Consistent contributor, always pushing code."
         />
 
-        <div className="grid grid-cols-2 lg:grid-cols-4">
-          {githubStats.map(({ label, value, icon: Icon }, i) => (
-            <motion.div
-              key={label}
-              {...rise}
-              viewport={{ once: true, margin: '-60px' }}
-              transition={{ duration: 0.5, ease: EASE, delay: i * 0.07 }}
-              className="hairline-t px-0 py-7 sm:px-7 sm:first:pl-0 lg:[&:nth-child(4n+1)]:pl-0"
-            >
-              <Icon className="mb-4 h-4 w-4 text-ink-sec" aria-hidden="true" />
-              <div className="font-display text-4xl leading-none tracking-display text-ink">
-                {value}
-              </div>
-              <div className="label mt-3">{label}</div>
-            </motion.div>
-          ))}
-        </div>
-        <div className="hairline-t" />
-
-        {/* Contribution graph: live, pulled from the public profile */}
         <motion.div
           {...rise}
           viewport={{ once: true, margin: '-60px' }}
-          transition={{ duration: 0.6, ease: EASE, delay: 0.2 }}
-          className="mt-14 border border-[color:var(--hairline)] p-6 sm:p-8"
+          transition={{ duration: 0.6, ease: EASE }}
+          className="border border-[color:var(--hairline)] p-6 sm:p-10"
         >
-          <div className="mb-6 flex items-center justify-between gap-4">
+          <div className="hairline-b mb-8 flex flex-wrap items-center justify-between gap-4 pb-5">
             <h3 className="label">Contribution Graph</h3>
             <a
               href={`https://github.com/${GITHUB_USERNAME}`}
@@ -73,7 +46,8 @@ export default function GitHubActivity() {
               View Profile →
             </a>
           </div>
-          <div className="overflow-hidden bg-ground-sec p-4">
+
+          <div className="overflow-hidden bg-ground-sec p-4 sm:p-6">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={`https://ghchart.rshah.org/e8913c/${GITHUB_USERNAME}`}
@@ -88,7 +62,10 @@ export default function GitHubActivity() {
               style={{ filter: 'invert(1) hue-rotate(180deg) saturate(1.25)' }}
             />
           </div>
-          <p className="label mt-5 text-center">GitHub contributions in the last year</p>
+
+          <p className="label mt-6 text-center">
+            Pulled live from GitHub · last 12 months
+          </p>
         </motion.div>
       </div>
     </section>

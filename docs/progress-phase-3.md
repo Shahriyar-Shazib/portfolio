@@ -26,25 +26,34 @@ the data and brings the active days forward. The month and weekday labels are da
 at source, so the same inversion lands them light-on-dark; checked at zoom, they stay
 legible.
 
-## Needs your decision: the GitHub figures are unverified
+## Resolved: the unverified GitHub figures are gone
 
-`GitHubActivity.tsx` states **Public Repos 20+ · Contributions (yr) 500+ · Stars Earned 50+
-· Followers 30+**. These are hand-written constants. They are **not** fetched from the
-GitHub API, and I could not verify them: the API rate-limited this network and reaching
-github.com directly was unavailable in this session.
+`GitHubActivity.tsx` claimed **Public Repos 20+ · Contributions (yr) 500+ · Stars Earned
+50+ · Followers 30+**. All four were hand-written constants, fetched from nothing. They sat
+directly above a live contribution graph and a link to the real profile, so any visitor
+could check them in one click.
 
-This matters more than a normal copy issue. The contribution graph directly beneath them
-*is* live, and "View Profile" links straight to the real account, so anyone can check in
-one click. If the real numbers are lower, the gap shows on your own site.
+Shahriyar chose to drop the tiles. The section now carries the header and the live graph
+alone, captioned "Pulled live from GitHub · last 12 months". Verified in the build: `500+`,
+`50+` and `30+` appear 0 times. The single remaining `20+` is the Stats section's "Projects
+Delivered", which is untouched — see below.
 
-They predate this redesign and they are claims about your account, so I have not changed
-them. Three options:
+## The Stats numbers, checked against the site's own data
 
-1. Confirm they are accurate and leave them.
-2. Give me the real numbers and I will correct them.
-3. Drop the four tiles and keep only the live contribution graph, which needs no claim.
+The four figures in `Stats.tsx` are also hand-written, so I checked each against what the
+page itself contains:
 
-A note to this effect sits in the component source above the constant.
+| Claim | Backing | Verdict |
+|---|---|---|
+| 4+ Years Experience | Oct 2021 → present = 5y 2m | backed, and conservative |
+| 3 Team Collaborations | exactly 3 roles in `experiences` | backed |
+| 15+ Technologies | 14 skills + 10 "also worked with" = 24 named | backed |
+| 20+ Projects Delivered | 8 projects shown | **not backed by anything on the page** |
+
+The first three stand. "20+ Projects Delivered" is plausible for five years of agency work —
+most client projects never reach a portfolio — but nothing on the site supports it, and
+unlike the GitHub figures there is no live source beside it to contradict it. Left as-is;
+worth a decision at some point.
 
 ## Preserved in Projects, and re-tested rather than assumed
 
