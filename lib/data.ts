@@ -86,6 +86,39 @@ export const experiences: Experience[] = [
 
 export const projects: Project[] = [
   {
+    id: 'microzen-2',
+    title: 'Microzen 2.0',
+    description:
+      'Modular microfinance ERP with one sign-in across HRM, MIS, finance and inventory.',
+    longDescription:
+      'Microzen 2.0 is a modular enterprise platform built at Analyzen for microcredit operations \u2014 members, loans, disbursement, collection and compliance, from field officer to executive. Each business domain ships as its own front-end application behind a shared authentication gateway, so one sign-in carries a user across every module with access scoped to their role, permission set and branch. The admin module governs the system itself: organisation setup and organogram, users, roles and permissions, and which modules and features each organisation can reach. HRM, MIS, FIS and IMS sit on top of that foundation, with reporting and dashboard modules in progress.',
+    technologies: [
+      'React 18',
+      'Redux Toolkit',
+      'React Router',
+      'Vite',
+      'Bootstrap 5',
+      'Formik',
+      'Apache',
+    ],
+    category: 'enterprise',
+    featured: true,
+    year: '2026',
+    status: 'production',
+    accent: 'emerald',
+    image: '/projects/microzen2.webp',
+    highlights: [
+      'Single sign-on across every module, with sessions issued by a central gateway',
+      'Access scoped per user by role, permission and branch',
+      'Admin module: organisations, organogram, users, roles, permissions, modules and features',
+      'HRM module: employee management, leave and salary',
+      'MIS module: member management, loans and savings',
+      'FIS module: financial management',
+      'IMS module: inventory management',
+      'Reporting and dashboard modules in progress',
+    ],
+  },
+  {
     id: 'newspulse',
     title: 'NewsPulse',
     description:
