@@ -46,12 +46,22 @@ export const metadata: Metadata = {
     description:
       'Full Stack Developer specializing in Laravel and React. 4+ years building production-grade web applications.',
     siteName: 'Shahriyar Shazib Portfolio',
+    // Absolute: a root-relative path would resolve above the basePath and 404.
+    images: [
+      {
+        url: `${SITE_URL}/og.png`,
+        width: 1200,
+        height: 630,
+        alt: 'Shahriyar Shazib \u2014 Web Application Developer',
+      },
+    ],
   },
   twitter: {
-    card: 'summary',
+    card: 'summary_large_image',
     title: 'Shahriyar Shazib — Laravel & React Specialist',
     description:
       'Full Stack Developer specializing in Laravel and React. 4+ years building production-grade web applications.',
+    images: [`${SITE_URL}/og.png`],
   },
   robots: {
     index: true,
