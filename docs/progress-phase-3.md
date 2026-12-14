@@ -9,10 +9,22 @@
 |---|---|
 | `components/Projects.tsx` | Editorial two-column grid; six-colour accents collapsed to two tones; focus trap and focus restore added |
 | `components/Stats.tsx` | Hairline rows with display numerals, no cards |
-| `components/GitHubActivity.tsx` | Hairline rows; chart recoloured amber; hue-rotate hack removed |
+| `components/GitHubActivity.tsx` | Hairline rows; chart recoloured amber and un-inverted |
 
 Sections now number 01 About · 02 Skills · 03 Experience · 04 Projects · 05 Systems ·
 06 Open Source. Contact becomes 07 in Phase 4.
+
+## The contribution graph was reading inverted
+
+ghchart renders days with no contributions as near-white. On this dark ground that put the
+*empty* days at full brightness and the active ones in shade — the graph read backwards,
+as a white slab fighting the rest of the page. The previous code layered a
+`hue-rotate(20deg)` on top of a violet request, which did not address it.
+
+It now requests the amber directly and inverts the image, which puts the dark back behind
+the data and brings the active days forward. The month and weekday labels are dark-on-white
+at source, so the same inversion lands them light-on-dark; checked at zoom, they stay
+legible.
 
 ## Needs your decision: the GitHub figures are unverified
 

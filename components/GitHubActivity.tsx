@@ -80,6 +80,12 @@ export default function GitHubActivity() {
               alt={`${GITHUB_USERNAME}'s GitHub contribution chart for the last year`}
               className="h-auto w-full"
               loading="lazy"
+              /* ghchart draws empty days near-white, which on this ground read
+                 louder than the active ones — the graph came out inverted.
+                 Inverting it puts the dark back behind the data; the second
+                 hue-rotate brings the amber back after invert turns it blue,
+                 and the labels, dark-on-white at source, land light-on-dark. */
+              style={{ filter: 'invert(1) hue-rotate(180deg) saturate(1.25)' }}
             />
           </div>
           <p className="label mt-5 text-center">GitHub contributions in the last year</p>
