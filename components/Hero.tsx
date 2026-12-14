@@ -129,7 +129,8 @@ export default function Hero() {
   const wordTracking = useTransform(p, [0, 1], ['0em', '-0.05em']);
   const splitLeft = useTransform(p, [0, 1], [0, -60]);
   const splitRight = useTransform(p, [0, 1], [0, 60]);
-  const metaOpacity = useTransform(p, [0, 1], [1, 0]);
+  const detailOpacity = useTransform(p, [0, 0.45, 1], [0, 0, 1]);
+  const hintOpacity = useTransform(p, [0, 0.25], [1, 0]);
 
   return (
     <section id="hero" className="relative">
@@ -152,39 +153,79 @@ export default function Hero() {
             <motion.div style={{ opacity: duotoneOpacity }} className="duotone-overlay" />
           </motion.div>
 
-          {/* Wordmark */}
-          <div className="absolute inset-0 z-40 flex items-center justify-center">
+          {/* Wordmark: the full name, each line splitting at the portal */}
+          <div className="absolute inset-0 z-40 flex flex-col items-center justify-center px-4">
             <motion.h1
               style={{ scale: wordScale, letterSpacing: wordTracking }}
-              className="select-none whitespace-nowrap font-display text-[clamp(2.5rem,11vw,9rem)] font-extrabold uppercase leading-none text-ink"
+              className="select-none text-center font-display text-[clamp(1.9rem,8.4vw,7.5rem)] font-extrabold uppercase leading-[0.86] text-ink"
+              // Split across two block spans, which the name calculation would
+              // otherwise run together as "ShahriyarShazib".
+              aria-label="Shahriyar Shazib"
             >
-              <motion.span style={{ x: splitLeft }} className="inline-block">
-                Sha
-              </motion.span>
-              <motion.span style={{ x: splitRight }} className="inline-block">
-                zib
-              </motion.span>
+              {/* The name is split across two block spans, which run together as"ShahriyarShazib" for assistive tech and text extraction. */}
+              <span className="sr-only">Shahriyar Shazib</span>
+              <span className="block whitespace-nowrap">
+                <motion.span style={{ x: splitLeft }} className="inline-block">
+                  Shah
+                </motion.span>
+                <motion.span style={{ x: splitRight }} className="inline-block">
+                  riyar
+                </motion.span>
+              </span>
+              <span className="block whitespace-nowrap">
+                <motion.span style={{ x: splitLeft }} className="inline-block">
+                  Sha
+                </motion.span>
+                <motion.span style={{ x: splitRight }} className="inline-block">
+                  zib
+                </motion.span>
+              </span>
             </motion.h1>
+
+            <p className="label mt-7 text-center !text-ink-sec sm:mt-9">
+              Web Application Developer
+            </p>
+
+            {/* Second tier: arrives as the portal opens */}
+            <motion.div
+              style={{ opacity: detailOpacity }}
+              className="mt-6 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 sm:gap-x-6"
+            >
+              {['Laravel', 'React', 'MySQL', 'REST APIs'].map((tech) => (
+                <span key={tech} className="label">
+                  {tech}
+                </span>
+              ))}
+            </motion.div>
           </div>
 
-          <motion.div style={{ opacity: metaOpacity }}>
-            <CornerMeta
-              className="left-5 top-24 sm:left-8 lg:left-12"
-              lines={['Est. 2021', 'Dhaka, Bangladesh']}
-            />
-            <CornerMeta
-              className="bottom-24 right-5 sm:right-8 lg:right-12"
-              lines={['Currently', 'Analyzen Bangladesh']}
-              align="right"
-            />
-          </motion.div>
+          {/* Corner metadata, held through the whole portal */}
+          <CornerMeta
+            className="left-5 top-24 sm:left-8 lg:left-12"
+            lines={['Est. 2021', 'Dhaka, Bangladesh']}
+          />
+          <CornerMeta
+            className="bottom-10 right-5 sm:bottom-14 sm:right-8 lg:right-12"
+            lines={['Currently', 'Analyzen Bangladesh']}
+            align="right"
+          />
+          <div className="pointer-events-none absolute bottom-10 left-5 z-50 flex flex-col gap-1 sm:bottom-14 sm:left-8 lg:left-12">
+            <span className="label">Status</span>
+            <span className="flex items-center gap-2 font-display text-sm tracking-display text-ink">
+              <span className="relative flex h-1.5 w-1.5">
+                {!reduce && (
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber opacity-75" />
+                )}
+                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-amber" />
+              </span>
+              Available for work
+            </span>
+          </div>
 
           {!reduce && (
             <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 1.4, duration: 0.8 }}
-              className="absolute bottom-8 left-1/2 z-50 flex -translate-x-1/2 flex-col items-center gap-2"
+              style={{ opacity: hintOpacity }}
+              className="absolute bottom-10 left-1/2 z-50 hidden -translate-x-1/2 flex-col items-center gap-2 sm:bottom-14 md:flex"
             >
               <span className="label">Scroll</span>
               <motion.span
