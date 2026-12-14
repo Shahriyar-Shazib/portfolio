@@ -16,10 +16,27 @@ module.exports = {
     },
     extend: {
       fontFamily: {
-        sans: ['var(--font-inter)', 'system-ui', 'sans-serif'],
-        mono: ['var(--font-jetbrains)', 'monospace'],
+        sans: ['var(--font-sora)', 'system-ui', 'sans-serif'],
+        display: ['var(--font-syne)', 'system-ui', 'sans-serif'],
+        // ECHO has no monospace voice; its technical register comes from
+        // wide-tracked caps. Mapped to Sora so existing font-mono call sites
+        // adopt the new type instead of falling back to a system monospace.
+        mono: ['var(--font-sora)', 'system-ui', 'sans-serif'],
+      },
+      letterSpacing: {
+        display: '-0.03em',
+        label: '0.15em',
+      },
+      transitionTimingFunction: {
+        echo: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
       },
       colors: {
+        ground: { DEFAULT: 'var(--ground)', sec: 'var(--ground-sec)' },
+        ink: { DEFAULT: 'var(--ink)', sec: 'var(--ink-sec)', faint: 'var(--ink-faint)' },
+        readable: 'var(--readable)',
+        amber: 'var(--amber)',
+        teal: 'var(--teal)',
+        hairline: 'var(--hairline)',
         border: 'hsl(var(--border))',
         input: 'hsl(var(--input))',
         ring: 'hsl(var(--ring))',

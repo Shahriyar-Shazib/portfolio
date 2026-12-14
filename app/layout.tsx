@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
+import { Syne, Sora } from 'next/font/google';
 import './globals.css';
 import { socials } from '@/lib/data';
 
@@ -10,9 +10,19 @@ import { socials } from '@/lib/data';
  */
 const SITE_URL = 'https://shahriyar-shazib.github.io/portfolio';
 
-const inter = Inter({
+// Self-hosted and subset at build time by next/font, so no runtime request to
+// Google and no flash of fallback type.
+const syne = Syne({
   subsets: ['latin'],
-  variable: '--font-inter',
+  weight: ['600', '700', '800'],
+  variable: '--font-syne',
+  display: 'swap',
+});
+
+const sora = Sora({
+  subsets: ['latin'],
+  weight: ['400', '500', '600'],
+  variable: '--font-sora',
   display: 'swap',
 });
 
@@ -84,8 +94,6 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark scroll-smooth" suppressHydrationWarning>
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -116,7 +124,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className={`${inter.variable} font-sans antialiased bg-background text-foreground`}>
+      <body className={`${syne.variable} ${sora.variable} font-sans antialiased bg-background text-foreground`}>
         {children}
       </body>
     </html>

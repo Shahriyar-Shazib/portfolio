@@ -1,13 +1,21 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import { motion } from 'framer-motion';
+import { useRef, useState, useEffect } from 'react';
 import Image from 'next/image';
-import { ArrowDown, Download, Github, Gitlab, Linkedin, Mail, Sparkles } from 'lucide-react';
+import {
+  motion,
+  AnimatePresence,
+  useScroll,
+  useTransform,
+  useMotionValue,
+  useMotionTemplate,
+  useReducedMotion,
+} from 'framer-motion';
+import { ArrowDown, ArrowUpRight, Download, Github, Gitlab, Linkedin, Mail } from 'lucide-react';
 import { contact, socials } from '@/lib/data';
 import { asset } from '@/lib/utils';
 
-const TYPED_STRINGS = [
+const ROLES = [
   'Laravel Specialist',
   'React Developer',
   'Full Stack Engineer',
@@ -15,221 +23,222 @@ const TYPED_STRINGS = [
   'PHP Expert',
 ];
 
-export default function Hero() {
-  const [typedText, setTypedText] = useState('');
-  const [stringIndex, setStringIndex] = useState(0);
-  const [charIndex, setCharIndex] = useState(0);
-  const [isDeleting, setIsDeleting] = useState(false);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+const SOCIAL_ICONS: Record<string, typeof Github> = {
+  GitHub: Github,
+  GitLab: Gitlab,
+  LinkedIn: Linkedin,
+};
 
-  // Typewriter effect
+const EASE = [0.2, 0.8, 0.2, 1] as const;
+
+/** Widest role: reserves the line box so rotation never reflows the page. */
+const LONGEST_ROLE = ROLES.reduce((a, b) => (b.length > a.length ? b : a));
+
+/** Rotates the role line with a crossfade. */
+function RotatingRole({ paused }: { paused: boolean }) {
+  const [i, setI] = useState(0);
+
   useEffect(() => {
-    const currentString = TYPED_STRINGS[stringIndex];
-    const speed = isDeleting ? 40 : 80;
+    if (paused) return;
+    const t = setInterval(() => setI((n) => (n + 1) % ROLES.length), 2600);
+    return () => clearInterval(t);
+  }, [paused]);
 
-    const timer = setTimeout(() => {
-      if (!isDeleting && charIndex < currentString.length) {
-        setTypedText(currentString.slice(0, charIndex + 1));
-        setCharIndex((c) => c + 1);
-      } else if (isDeleting && charIndex > 0) {
-        setTypedText(currentString.slice(0, charIndex - 1));
-        setCharIndex((c) => c - 1);
-      } else if (!isDeleting && charIndex === currentString.length) {
-        setTimeout(() => setIsDeleting(true), 2000);
-      } else if (isDeleting && charIndex === 0) {
-        setIsDeleting(false);
-        setStringIndex((i) => (i + 1) % TYPED_STRINGS.length);
-      }
-    }, speed);
-
-    return () => clearTimeout(timer);
-  }, [charIndex, isDeleting, stringIndex]);
-
-  // Particle canvas
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-
-    const particles: {
-      x: number;
-      y: number;
-      vx: number;
-      vy: number;
-      size: number;
-      opacity: number;
-    }[] = [];
-
-    for (let i = 0; i < 80; i++) {
-      particles.push({
-        x: Math.random() * canvas.width,
-        y: Math.random() * canvas.height,
-        vx: (Math.random() - 0.5) * 0.3,
-        vy: (Math.random() - 0.5) * 0.3,
-        size: Math.random() * 1.5 + 0.5,
-        opacity: Math.random() * 0.4 + 0.05,
-      });
-    }
-
-    let animId: number;
-
-    const animate = () => {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      particles.forEach((p) => {
-        p.x += p.vx;
-        p.y += p.vy;
-
-        if (p.x < 0) p.x = canvas.width;
-        if (p.x > canvas.width) p.x = 0;
-        if (p.y < 0) p.y = canvas.height;
-        if (p.y > canvas.height) p.y = 0;
-
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(167, 139, 250, ${p.opacity})`;
-        ctx.fill();
-      });
-
-      animId = requestAnimationFrame(animate);
-    };
-
-    animate();
-
-    const handleResize = () => {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-    };
-    window.addEventListener('resize', handleResize);
-
-    return () => {
-      cancelAnimationFrame(animId);
-      window.removeEventListener('resize', handleResize);
-    };
-  }, []);
-
-  const handleScrollDown = () => {
-    document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' });
-  };
+  if (paused) {
+    // No rotation under reduced motion: show every role instead of hiding four.
+    return <span className="text-ink-sec">{ROLES.join(' · ')}</span>;
+  }
 
   return (
-    <section
-      id="hero"
-      className="relative min-h-screen flex items-center justify-center overflow-hidden"
-    >
-      {/* Animated canvas background */}
-      <canvas
-        ref={canvasRef}
-        className="absolute inset-0 pointer-events-none"
-        style={{ opacity: 0.6 }}
-      />
+    <>
+      {/* Screen readers get the whole list once, not a line that mutates. */}
+      <span className="sr-only">{ROLES.join(', ')}</span>
+      <span className="relative inline-block align-bottom" aria-hidden="true">
+        {/* Reserves the line box so rotating never clips or shifts the layout. */}
+        <span className="invisible whitespace-nowrap">{LONGEST_ROLE}</span>
+        <AnimatePresence mode="wait">
+          <motion.span
+            key={i}
+            initial={{ y: 12, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: -12, opacity: 0 }}
+            transition={{ duration: 0.45, ease: EASE }}
+            className="absolute left-0 top-0 whitespace-nowrap text-ink"
+          >
+            {ROLES[i]}
+          </motion.span>
+        </AnimatePresence>
+      </span>
+    </>
+  );
+}
 
-      {/* Gradient orbs */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="orb orb-1" />
-        <div className="orb orb-2" />
-        <div className="orb orb-3" />
+function CornerMeta({
+  className,
+  lines,
+  align = 'left',
+}: {
+  className: string;
+  lines: [string, string];
+  align?: 'left' | 'right';
+}) {
+  return (
+    <div className={`pointer-events-none absolute z-50 flex flex-col gap-1 ${className}`}>
+      <span className={`label ${align === 'right' ? 'text-right' : ''}`}>{lines[0]}</span>
+      <span
+        className={`font-display text-sm tracking-display text-ink ${
+          align === 'right' ? 'text-right' : ''
+        }`}
+      >
+        {lines[1]}
+      </span>
+    </div>
+  );
+}
+
+export default function Hero() {
+  const trackRef = useRef<HTMLDivElement>(null);
+  const reduce = useReducedMotion();
+
+  const { scrollYProgress } = useScroll({
+    target: trackRef,
+    offset: ['start start', 'end end'],
+  });
+
+  // Under reduced motion the portal renders in its final, open state: the
+  // hooks below still run unconditionally, they just read a constant.
+  const settled = useMotionValue(1);
+  const p = reduce ? settled : scrollYProgress;
+
+  // The portal: a centred column of the portrait that widens to full bleed.
+  // 27% leaves a ~170px column on a 375px screen, too narrow to read as a
+  // portrait, so small viewports start more open.
+  const [closedInset, setClosedInset] = useState(27);
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 767px)');
+    const apply = () => setClosedInset(mq.matches ? 14 : 27);
+    apply();
+    mq.addEventListener('change', apply);
+    return () => mq.removeEventListener('change', apply);
+  }, []);
+
+  const inset = useTransform(p, [0, 1], [closedInset, 0]);
+  const clipPath = useMotionTemplate`inset(0 ${inset}% 0 ${inset}%)`;
+  const imageScale = useTransform(p, [0, 1], [1.15, 1]);
+  const duotoneOpacity = useTransform(p, [0, 1], [0, 0.4]);
+  const wordScale = useTransform(p, [0, 1], [1, 1.12]);
+  const wordTracking = useTransform(p, [0, 1], ['0em', '-0.05em']);
+  const splitLeft = useTransform(p, [0, 1], [0, -60]);
+  const splitRight = useTransform(p, [0, 1], [0, 60]);
+  const metaOpacity = useTransform(p, [0, 1], [1, 0]);
+
+  return (
+    <section id="hero" className="relative">
+      {/* Scroll track: the stage sticks while this scrolls past. */}
+      <div ref={trackRef} className="relative h-[200vh]">
+        <div className="sticky top-0 h-screen w-full overflow-hidden bg-ground">
+          {/* Portrait, revealed through a widening centre column */}
+          <motion.div style={{ clipPath }} className="absolute inset-0 z-10">
+            <motion.div style={{ scale: imageScale }} className="absolute inset-0">
+              <Image
+                src={asset('/hero-portrait.webp')}
+                alt="Shahriyar Shazib"
+                fill
+                priority
+                sizes="100vw"
+                className="object-cover object-[center_12%]"
+              />
+            </motion.div>
+            <motion.div style={{ opacity: duotoneOpacity }} className="duotone-overlay" />
+            {/* Keeps the wordmark legible wherever it crosses the photo. */}
+            <div
+              className="absolute inset-0 bg-[linear-gradient(to_bottom,rgba(10,12,14,0.92)_0%,rgba(10,12,14,0.5)_28%,rgba(10,12,14,0.42)_55%,rgba(10,12,14,0.9)_100%)]"
+              aria-hidden="true"
+            />
+            {/* Desaturates the portrait so it reads as ground, not as subject. */}
+            <div
+              className="absolute inset-0 bg-ground/35 [backdrop-filter:grayscale(0.45)]"
+              aria-hidden="true"
+            />
+          </motion.div>
+
+          {/* Wordmark */}
+          <div className="absolute inset-0 z-40 flex items-center justify-center">
+            <motion.h1
+              style={{ scale: wordScale, letterSpacing: wordTracking }}
+              className="select-none whitespace-nowrap font-display text-[clamp(2.5rem,11vw,9rem)] font-extrabold uppercase leading-none text-ink"
+            >
+              <motion.span style={{ x: splitLeft }} className="inline-block">
+                Sha
+              </motion.span>
+              <motion.span style={{ x: splitRight }} className="inline-block">
+                zib
+              </motion.span>
+            </motion.h1>
+          </div>
+
+          <motion.div style={{ opacity: metaOpacity }}>
+            <CornerMeta
+              className="left-5 top-24 sm:left-8 lg:left-12"
+              lines={['Est. 2021', 'Dhaka, Bangladesh']}
+            />
+            <CornerMeta
+              className="bottom-24 right-5 sm:right-8 lg:right-12"
+              lines={['Currently', 'Analyzen Bangladesh']}
+              align="right"
+            />
+          </motion.div>
+
+          {!reduce && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 1.4, duration: 0.8 }}
+              className="absolute bottom-8 left-1/2 z-50 flex -translate-x-1/2 flex-col items-center gap-2"
+            >
+              <span className="label">Scroll</span>
+              <motion.span
+                animate={{ y: [0, 7, 0] }}
+                transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
+              >
+                <ArrowDown className="h-4 w-4 text-ink-sec" />
+              </motion.span>
+            </motion.div>
+          )}
+        </div>
       </div>
 
-      {/* Grid background */}
-      <div className="absolute inset-0 grid-bg pointer-events-none opacity-40" />
+      {/* Introduction */}
+      <div className="relative z-10 bg-ground section-padding">
+        <div className="container-inner grid gap-12 lg:grid-cols-[1.1fr_1fr] lg:gap-20">
+          <div>
+            <p className="label mb-7">Available for new opportunities</p>
+            <p className="font-display text-3xl leading-[1.15] tracking-display text-ink sm:text-4xl lg:text-[2.75rem]">
+              <RotatingRole paused={!!reduce} />
+            </p>
+            <p className="mt-8 max-w-xl text-base leading-relaxed text-readable sm:text-lg">
+              Full Stack Developer with <span className="text-ink">4+ years</span> of experience
+              building scalable web applications and enterprise systems. Passionate about clean
+              architecture, performance, and developer experience.
+            </p>
+          </div>
 
-      {/* Radial vignette */}
-      <div className="absolute inset-0 bg-gradient-radial from-transparent via-transparent to-background pointer-events-none" />
-
-      <div className="relative z-10 container-inner px-6 py-32">
-        {/* Badge - centered */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          className="mb-8 flex justify-center"
-        >
-          <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass border border-violet-500/20 text-xs font-medium text-violet-300">
-            <Sparkles className="w-3.5 h-3.5" />
-            Available for new opportunities
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-          </span>
-        </motion.div>
-
-        {/* Two column layout */}
-        <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
-          {/* Left: Content */}
-          <div className="flex flex-col items-center lg:items-start text-center lg:text-left">
-            {/* Name */}
-            <motion.h1
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.1 }}
-              className="text-5xl sm:text-6xl lg:text-7xl font-black tracking-tight leading-none mb-4"
-            >
-              <span className="text-white">Shahriyar</span>
-              <br />
-              <span className="gradient-text">Shazib</span>
-            </motion.h1>
-
-            {/* Typewriter title */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.25 }}
-              className="h-12 flex items-center mb-6"
-            >
-              <h2 className="text-xl sm:text-2xl lg:text-3xl font-mono font-semibold text-white/60">
-                <span className="text-violet-400">&gt;</span>{' '}
-                <span>{typedText}</span>
-                <span className="inline-block w-0.5 h-6 bg-violet-400 ml-1 animate-pulse" />
-              </h2>
-            </motion.div>
-
-            {/* Description */}
-            <motion.p
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.35 }}
-              className="text-base sm:text-lg text-white/50 leading-relaxed mb-10"
-            >
-              Full Stack Developer with{' '}
-              <span className="text-white/80 font-medium">4+ years</span> of experience building
-              scalable web applications and enterprise systems. Passionate about clean architecture,
-              performance, and developer experience.
-            </motion.p>
-
-            {/* CTAs */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.45 }}
-              className="flex flex-wrap items-center gap-4 mb-12"
-            >
+          <div className="flex flex-col justify-end gap-8">
+            <div className="flex flex-wrap gap-3">
               <a href="#projects" className="btn-primary">
                 View My Work
-                <ArrowDown className="w-4 h-4" />
+                <ArrowUpRight className="h-4 w-4" />
               </a>
-              <a
-                href={asset(contact.resume)}
-                download
-                className="btn-secondary"
-              >
-                <Download className="w-4 h-4" />
+              <a href={asset(contact.resume)} download className="btn-secondary">
+                <Download className="h-4 w-4" />
                 Download CV
               </a>
-            </motion.div>
+            </div>
 
-            {/* Social links */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.55 }}
-              className="flex items-center gap-4"
-            >
+            <div className="hairline-t flex items-center gap-5 pt-7">
               {[
                 ...socials.map((s) => ({
-                  icon: { GitHub: Github, GitLab: Gitlab, LinkedIn: Linkedin }[s.label] ?? Github,
+                  icon: SOCIAL_ICONS[s.label] ?? Github,
                   href: s.href,
                   label: s.label,
                 })),
@@ -241,56 +250,14 @@ export default function Hero() {
                   target={href.startsWith('http') ? '_blank' : undefined}
                   rel={href.startsWith('http') ? 'noopener noreferrer' : undefined}
                   aria-label={label}
-                  className="w-10 h-10 rounded-xl glass border border-white/10 flex items-center justify-center text-white/50 hover:text-white hover:border-violet-500/30 hover:bg-violet-500/10 transition-all duration-200"
+                  className="text-ink-sec transition-colors duration-300 ease-echo hover:text-amber"
                 >
-                  <Icon className="w-4 h-4" />
+                  <Icon className="h-5 w-5" />
                 </a>
               ))}
-            </motion.div>
-          </div>
-
-          {/* Right: Profile Image */}
-          <motion.div
-            initial={{ opacity: 0, x: 40 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8, delay: 0.3 }}
-            className="hidden lg:flex justify-center items-center"
-          >
-            <div className="relative w-80 h-full">
-              {/* Gradient border glow effect */}
-              <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-violet-500/30 via-transparent to-violet-500/10 blur-2xl" />
-              
-              {/* Image container */}
-              <div className="relative rounded-3xl overflow-hidden border border-violet-500/20 glass">
-                <Image
-                  src="/portfolio/profile.png"//src will change while deployment, so it is better to use absolute path
-                  alt="Shahriyar Shazib"
-                  width={320}
-                  height={480}
-                  priority
-                  className="w-full h-full object-cover"
-                />
-              </div>
             </div>
-          </motion.div>
+          </div>
         </div>
-
-        {/* Scroll indicator */}
-        <motion.button
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1.2 }}
-          onClick={handleScrollDown}
-          className="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-white/30 hover:text-white/60 transition-colors"
-        >
-          <span className="text-xs font-medium tracking-widest uppercase">Scroll</span>
-          <motion.div
-            animate={{ y: [0, 6, 0] }}
-            transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
-          >
-            <ArrowDown className="w-4 h-4" />
-          </motion.div>
-        </motion.button>
       </div>
     </section>
   );
