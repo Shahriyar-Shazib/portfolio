@@ -93,6 +93,7 @@ export const projects: Project[] = [
     longDescription:
       'Microzen 2.0 is a modular enterprise platform built at Analyzen for microcredit operations \u2014 members, loans, disbursement, collection and compliance, from field officer to executive. Each business domain ships as its own front-end application behind a shared authentication gateway, so one sign-in carries a user across every module with access scoped to their role, permission set and branch. The admin module governs the system itself: organisation setup and organogram, users, roles and permissions, and which modules and features each organisation can reach. HRM, MIS, FIS and IMS sit on top of that foundation, with reporting and dashboard modules in progress.',
     technologies: [
+      'Laravel',
       'React 18',
       'Redux Toolkit',
       'React Router',
