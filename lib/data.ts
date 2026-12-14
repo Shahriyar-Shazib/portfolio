@@ -98,6 +98,7 @@ export const projects: Project[] = [
     year: '2026',
     status: 'production',
     accent: 'crimson',
+    image: '/projects/newspulse.webp',
     live: 'https://newspulse-iota.vercel.app/',
     highlights: [
       'Full Bangla/English localisation with per-language routing and Bengali numerals',
@@ -121,6 +122,7 @@ export const projects: Project[] = [
     year: '2026',
     status: 'prototype',
     accent: 'emerald',
+    image: '/projects/workhub.webp',
     live: 'https://prototype-workhub.vercel.app/',
     highlights: [
       'Dual-sided flows for hiring clients and job-seeking freelancers',
@@ -144,6 +146,7 @@ export const projects: Project[] = [
     year: '2026',
     status: 'prototype',
     accent: 'sky',
+    image: '/projects/driveau.webp',
     live: 'https://drive-au-prototype.vercel.app/',
     highlights: [
       'Faceted search by make, model, maximum price and state or postcode',

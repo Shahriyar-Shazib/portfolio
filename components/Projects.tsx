@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import Image from 'next/image';
 import { motion, useInView, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { ExternalLink, Github, X, CheckCircle2, ArrowUpRight, FlaskConical } from 'lucide-react';
 import { projects } from '@/lib/data';
@@ -72,6 +73,16 @@ function accentOf(project: Project) {
   return ACCENTS[project.accent ?? 'violet'];
 }
 
+const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
+
+/**
+ * next/image leaves src untouched when `unoptimized` is set, so a root-relative
+ * path would miss the site's basePath and 404 on GitHub Pages.
+ */
+function asset(src: string) {
+  return `${BASE_PATH}${src}`;
+}
+
 /** "Investors Voice" -> "IV", "NewsPulse" -> "NP", "SSPPOS" -> "SS". */
 function monogram(title: string) {
   const words = title.trim().split(/\s+/);
@@ -84,6 +95,60 @@ function monogram(title: string) {
     return caps[0] + caps[1];
   }
   return title.slice(0, 2).toUpperCase();
+}
+
+/**
+ * Card/modal cover. Shows the project's screenshot when there is one, and
+ * falls back to the accent gradient plus a monogram when there isn't, so the
+ * grid stays even whether or not a project has an image.
+ */
+function ProjectCover({
+  project,
+  className,
+  sizes,
+}: {
+  project: Project;
+  className?: string;
+  sizes: string;
+}) {
+  const accent = accentOf(project);
+
+  return (
+    <div
+      className={cn('relative overflow-hidden bg-gradient-to-br', accent.cover, className)}
+    >
+      {project.image ? (
+        <>
+          <Image
+            src={asset(project.image)}
+            alt={`${project.title} home page`}
+            fill
+            sizes={sizes}
+            className="object-cover object-top motion-safe:transition-transform motion-safe:duration-500 group-hover:scale-105"
+          />
+          {/* Scrim: keeps the badges legible over any screenshot and ties the
+              shot back into the dark theme. */}
+          <div
+            className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/45"
+            aria-hidden="true"
+          />
+        </>
+      ) : (
+        <>
+          <div className="absolute inset-0 grid-bg opacity-40" aria-hidden="true" />
+          <span
+            className={cn(
+              'absolute left-5 bottom-4 font-mono text-3xl font-bold tracking-tight',
+              accent.text
+            )}
+            aria-hidden="true"
+          >
+            {monogram(project.title)}
+          </span>
+        </>
+      )}
+    </div>
+  );
 }
 
 function StatusChip({ project }: { project: Project }) {
@@ -135,30 +200,20 @@ function ProjectCard({
       )}
     >
       {/* Cover */}
-      <div
-        className={cn(
-          'relative h-28 bg-gradient-to-br flex items-center justify-between px-5',
-          accent.cover
-        )}
-      >
-        <div className="absolute inset-0 grid-bg opacity-40" aria-hidden="true" />
-        <span
-          className={cn(
-            'relative font-mono text-3xl font-bold tracking-tight',
-            accent.text
-          )}
-          aria-hidden="true"
-        >
-          {monogram(project.title)}
-        </span>
-        <div className="relative flex flex-col items-end gap-1.5">
+      <div className="relative h-40">
+        <ProjectCover
+          project={project}
+          className="absolute inset-0"
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+        />
+        <div className="absolute top-3 right-3 z-10 flex flex-col items-end gap-1.5">
           {project.featured && (
-            <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-black/30 text-white/80 border border-white/10 backdrop-blur-sm">
+            <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-black/50 text-white border border-white/15 backdrop-blur-sm">
               Featured
             </span>
           )}
           {project.year && (
-            <span className="font-mono text-[11px] text-white/40">{project.year}</span>
+            <span className="font-mono text-[11px] text-white/70">{project.year}</span>
           )}
         </div>
       </div>
@@ -301,23 +356,16 @@ function ProjectModal({
         onClick={(e) => e.stopPropagation()}
         className="relative w-full sm:max-w-2xl max-h-[92vh] sm:max-h-[90vh] overflow-y-auto rounded-t-3xl sm:rounded-2xl glass border border-white/10 shadow-2xl shadow-black/60 focus:outline-none"
       >
-        {/* Accent header */}
-        <div
-          className={cn(
-            'relative h-24 bg-gradient-to-br flex items-end px-6 sm:px-8 pb-4',
-            accent.cover
-          )}
-        >
-          <div className="absolute inset-0 grid-bg opacity-40" aria-hidden="true" />
-          <span
-            className={cn('relative font-mono text-2xl font-bold', accent.text)}
-            aria-hidden="true"
-          >
-            {monogram(project.title)}
-          </span>
+        {/* Cover */}
+        <div className="relative h-40 sm:h-52">
+          <ProjectCover
+            project={project}
+            className="absolute inset-0"
+            sizes="(max-width: 640px) 100vw, 672px"
+          />
           {/* Mobile grab handle */}
           <span
-            className="sm:hidden absolute top-2 left-1/2 -translate-x-1/2 h-1 w-10 rounded-full bg-white/25"
+            className="sm:hidden absolute top-2 left-1/2 -translate-x-1/2 z-10 h-1 w-10 rounded-full bg-white/40"
             aria-hidden="true"
           />
         </div>
