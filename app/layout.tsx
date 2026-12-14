@@ -1,6 +1,14 @@
 import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
 import './globals.css';
+import { socials } from '@/lib/data';
+
+/**
+ * Canonical public address of the site. Used for metadataBase, OpenGraph and
+ * JSON-LD, which all need an absolute URL. Keep the trailing path: the site is
+ * served from a basePath on GitHub Pages, not from the domain root.
+ */
+const SITE_URL = 'https://shahriyar-shazib.github.io/portfolio';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -9,7 +17,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://shazib.dev'),
+  metadataBase: new URL(`${SITE_URL}/`),
   title: {
     default: 'Shahriyar Shazib — Laravel & React Specialist',
     template: '%s | Shahriyar Shazib',
@@ -33,18 +41,27 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     locale: 'en_US',
-    url: 'https://shazib.dev',
+    url: `${SITE_URL}/`,
     title: 'Shahriyar Shazib — Laravel & React Specialist',
     description:
       'Full Stack Developer specializing in Laravel and React. 4+ years building production-grade web applications.',
     siteName: 'Shahriyar Shazib Portfolio',
+    // Absolute: a root-relative path would resolve above the basePath and 404.
+    images: [
+      {
+        url: `${SITE_URL}/og.png`,
+        width: 1200,
+        height: 630,
+        alt: 'Shahriyar Shazib \u2014 Web Application Developer',
+      },
+    ],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Shahriyar Shazib — Laravel & React Specialist',
     description:
       'Full Stack Developer specializing in Laravel and React. 4+ years building production-grade web applications.',
-    creator: '@shazib',
+    images: [`${SITE_URL}/og.png`],
   },
   robots: {
     index: true,
@@ -76,15 +93,25 @@ export default function RootLayout({
               '@context': 'https://schema.org',
               '@type': 'Person',
               name: 'Shahriyar Shazib',
-              url: 'https://shazib.dev',
-              jobTitle: 'Software Engineer',
+              url: `${SITE_URL}/`,
+              jobTitle: 'Web Application Developer',
               worksFor: { '@type': 'Organization', name: 'Analyzen Bangladesh Ltd' },
-              knowsAbout: ['Laravel', 'PHP', 'React', 'JavaScript', 'MySQL', 'AWS'],
+              knowsAbout: ['Laravel', 'PHP', 'React', 'JavaScript', 'MySQL'],
+              sameAs: socials.map((s) => s.href),
               alumniOf: [
-                { '@type': 'Organization', name: 'GeeksnTechnology Ltd' },
-                { '@type': 'Organization', name: 'E-Soft BD' },
-                { '@type': 'Organization', name: 'Analyzen Bangladesh Ltd' },
+                {
+                  '@type': 'CollegeOrUniversity',
+                  name: 'American International University-Bangladesh',
+                },
               ],
+              workLocation: {
+                '@type': 'Place',
+                address: {
+                  '@type': 'PostalAddress',
+                  addressLocality: 'Dhaka',
+                  addressCountry: 'BD',
+                },
+              },
             }),
           }}
         />

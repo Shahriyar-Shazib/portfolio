@@ -35,6 +35,12 @@ const nextConfig = {
   basePath: `/${repo}`,
   assetPrefix: `/${repo}/`,
 
+  // next/image does not prefix basePath when `unoptimized` is set, and plain
+  // <img>/<a> never do, so components need the value at runtime.
+  env: {
+    NEXT_PUBLIC_BASE_PATH: `/${repo}`,
+  },
+
   images: {
     unoptimized: true,
     remotePatterns: [
