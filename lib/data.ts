@@ -86,7 +86,78 @@ export const experiences: Experience[] = [
 
 export const projects: Project[] = [
   {
+    id: 'newspulse',
+    title: 'NewsPulse',
+    description:
+      'Bilingual Bangladeshi news portal with live market data, weather and prayer times.',
+    longDescription:
+      'NewsPulse is a full-scale digital news platform serving Bangla and English readers from a single Laravel codebase. Beyond publishing, it bundles the utilities a Bangladeshi news audience actually opens the site for: live Dhaka Stock Exchange indices, division-wise weather, daily prayer timetables and a searchable archive. Content is organised across national, international, politics, economy, sports, entertainment and jobs desks, with dedicated photo, video and blog sections and an editorial dashboard behind it.',
+    technologies: ['Laravel', 'PHP 8.4', 'MySQL', 'Vite', 'Tailwind CSS', 'Web Push', 'Vercel'],
+    category: 'fullstack',
+    featured: true,
+    year: '2026',
+    status: 'production',
+    accent: 'crimson',
+    live: 'https://newspulse-iota.vercel.app/',
+    highlights: [
+      'Full Bangla/English localisation with per-language routing and Bengali numerals',
+      'Live DSE market widget — DSEX, DS30 and Shariah indices with top gainers and losers',
+      'Division-wise weather and Hanafi prayer timetable with geolocation support',
+      'Category, archive and full-text search across every published desk',
+      'Photo, video and blog sections alongside standard article publishing',
+      'Reader accounts, dark mode and Web Push breaking-news notifications',
+    ],
+  },
+  {
+    id: 'workhub',
+    title: 'WorkHub',
+    description:
+      'Freelance marketplace prototype connecting clients with vetted talent end to end.',
+    longDescription:
+      'WorkHub is a working prototype of a two-sided freelance marketplace, modelled on the hire-and-deliver flow of platforms like Upwork. It covers both halves of the market: clients post jobs, compare proposals and hire, while freelancers browse work and build a reviewed profile. The build focuses on the discovery and trust surfaces — category browsing, ranked talent profiles with job-success scoring, and a milestone-based escrow flow where funds are only released on client approval.',
+    technologies: ['React', 'Vite', 'TypeScript', 'Tailwind CSS', 'Vercel'],
+    category: 'web',
+    featured: true,
+    year: '2026',
+    status: 'prototype',
+    accent: 'emerald',
+    live: 'https://prototype-workhub.vercel.app/',
+    highlights: [
+      'Dual-sided flows for hiring clients and job-seeking freelancers',
+      'Eight talent categories from Development & IT to AI & Data Science',
+      'Ranked talent profiles with hourly rate, lifetime earnings and job-success score',
+      'Three-step journey: post a job, compare and hire, pay by milestone',
+      'Milestone escrow model — payment released only on client approval',
+      'Keyword and category search across open jobs and available talent',
+    ],
+  },
+  {
+    id: 'driveau',
+    title: 'DriveAU',
+    description:
+      'Australian used-car marketplace prototype with online certified retail and trade-in.',
+    longDescription:
+      'DriveAU is a prototype for the Australian used-car market that merges two models in one storefront: a classic listings marketplace for dealers and private sellers, and a direct online retail channel for DriveAU Certified stock that buyers can reserve and have delivered. Inventory spans eight states and territories with filtering by make, model, price and location, plus a side-by-side comparison tool and an instant trade-in valuation that can be applied against the purchase.',
+    technologies: ['React', 'TypeScript', 'Tailwind CSS', 'Vercel'],
+    category: 'web',
+    featured: false,
+    year: '2026',
+    status: 'prototype',
+    accent: 'sky',
+    live: 'https://drive-au-prototype.vercel.app/',
+    highlights: [
+      'Faceted search by make, model, maximum price and state or postcode',
+      'Browse by body type across sedan, hatch, SUV, ute, wagon, van, 4WD and coupe',
+      'DriveAU Certified channel — buy online with delivery or hub pickup',
+      'Side-by-side vehicle comparison from any listing card',
+      'Instant trade-in valuation applied against the purchase price',
+      'Dual selling paths: private listing or an instant offer from DriveAU',
+    ],
+  },
+  {
     id: 'ssppos',
+    status: 'production',
+    accent: 'amber',
     title: 'SSPPOS',
     description: 'A comprehensive Point of Sale system with inventory management and reporting.',
     longDescription:
@@ -104,6 +175,8 @@ export const projects: Project[] = [
   },
   {
     id: 'investors-voice',
+    status: 'production',
+    accent: 'indigo',
     title: 'Investors Voice',
     description: 'Financial analytics platform aggregating stock market insights for investors.',
     longDescription:
@@ -120,6 +193,8 @@ export const projects: Project[] = [
   },
   {
     id: 'brookfield-search',
+    status: 'production',
+    accent: 'violet',
     title: 'Brookfield Search',
     description: 'A recruitment and talent acquisition platform for modern HR teams.',
     longDescription:
@@ -136,6 +211,8 @@ export const projects: Project[] = [
   },
   {
     id: 'central-aviation',
+    status: 'production',
+    accent: 'sky',
     title: 'Central Aviation',
     description: 'Aviation management portal for flight operations and scheduling.',
     longDescription:
@@ -152,6 +229,8 @@ export const projects: Project[] = [
   },
   {
     id: 'raifa-mini-mart',
+    status: 'production',
+    accent: 'emerald',
     title: 'Raifa Mini Mart',
     description: 'E-commerce and inventory management system for retail mini mart.',
     longDescription:
@@ -169,6 +248,16 @@ export const projects: Project[] = [
 ];
 
 export const systemsBuilt = [
+  {
+    title: 'News & Media Platforms',
+    description: 'Bilingual publishing with live market, weather and push feeds',
+    icon: 'Newspaper',
+  },
+  {
+    title: 'Marketplace Platforms',
+    description: 'Two-sided marketplaces with search, profiles and escrow payments',
+    icon: 'Handshake',
+  },
   {
     title: 'Point of Sale Systems',
     description: 'Built multi-branch POS with inventory, billing, and reporting',

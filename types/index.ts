@@ -16,6 +16,10 @@ export interface Experience {
   current?: boolean;
 }
 
+export type ProjectStatus = 'production' | 'prototype';
+
+export type ProjectAccent = 'violet' | 'crimson' | 'emerald' | 'amber' | 'sky' | 'indigo';
+
 export interface Project {
   id: string;
   title: string;
@@ -28,6 +32,12 @@ export interface Project {
   github?: string;
   live?: string;
   highlights: string[];
+  /** Year (or range) the work was delivered, e.g. "2026". */
+  year?: string;
+  /** Whether the live link points at a production system or a prototype. */
+  status?: ProjectStatus;
+  /** Colour family used for the card cover and badges. Defaults to violet. */
+  accent?: ProjectAccent;
 }
 
 export interface Stat {

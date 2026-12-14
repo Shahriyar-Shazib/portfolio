@@ -9,6 +9,8 @@ import {
   Plane,
   Zap,
   Store,
+  Newspaper,
+  Handshake,
 } from 'lucide-react';
 import { systemsBuilt } from '@/lib/data';
 
@@ -19,6 +21,8 @@ const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
   Plane,
   Zap,
   Store,
+  Newspaper,
+  Handshake,
 };
 
 export default function SystemsBuilt() {
