@@ -2,30 +2,59 @@
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap');
+/*
+ * Fonts are loaded by next/font in app/layout.tsx, which self-hosts and subsets
+ * them at build time. A @import here would add a runtime request to Google on
+ * every visit and race the first paint, so there isn't one.
+ */
 
 @layer base {
   :root {
-    --background: 0 0% 3.9%;
-    --foreground: 0 0% 98%;
-    --card: 0 0% 5%;
-    --card-foreground: 0 0% 98%;
-    --popover: 0 0% 5%;
-    --popover-foreground: 0 0% 98%;
-    --primary: 263 70% 65%;
-    --primary-foreground: 0 0% 2%;
-    --secondary: 0 0% 9%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 0 0% 10%;
-    --muted-foreground: 0 0% 55%;
-    --accent: 263 70% 65%;
-    --accent-foreground: 0 0% 98%;
+    /* ---- ECHO palette, raw ---------------------------------------------
+     * Source of truth. The shadcn HSL triples below are derived from these
+     * so existing components keep working untouched.
+     */
+    --ground: #0a0c0e;
+    --ground-sec: #101317;
+    --ink: #ede7dc;
+    --ink-sec: #9ea5a8;
+    --amber: #e8913c;
+    --teal: #2e6b72;
+    --hairline: rgb(237 231 220 / 13%);
+
+    /* Decorative grey. ~4.0:1 on --ground: FAILS WCAG AA for body text.
+     * Use only for large or non-essential type. For body copy use --readable. */
+    --ink-faint: #6c7378;
+    /* ~5.2:1 on --ground: safe for small text. */
+    --readable: #858d92;
+
+    /* ---- shadcn bridge --------------------------------------------------
+     * Same names the components already consume, remapped to ECHO.
+     */
+    --background: 210 17% 5%;
+    --foreground: 39 32% 90%;
+    --card: 214 18% 8%;
+    --card-foreground: 39 32% 90%;
+    --popover: 214 18% 8%;
+    --popover-foreground: 39 32% 90%;
+    --primary: 30 79% 57%;
+    --primary-foreground: 210 17% 5%;
+    --secondary: 214 18% 8%;
+    --secondary-foreground: 39 32% 90%;
+    --muted: 214 18% 10%;
+    --muted-foreground: 203 6% 55%;
+    --accent: 30 79% 57%;
+    --accent-foreground: 210 17% 5%;
     --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 12%;
-    --input: 0 0% 12%;
-    --ring: 263 70% 65%;
-    --radius: 0.625rem;
+    --destructive-foreground: 39 32% 90%;
+    --border: 210 5% 16%;
+    --input: 210 5% 16%;
+    --ring: 30 79% 57%;
+
+    /* ECHO is a sharp-cornered system; the old 0.625rem read as "card UI". */
+    --radius: 0.25rem;
+
+    --ease-echo: cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 }
 
@@ -41,13 +70,12 @@
 
   body {
     @apply bg-background text-foreground font-sans;
-    font-feature-settings: "rlig" 1, "calt" 1;
-    font-family: 'Inter', system-ui, sans-serif;
+    font-feature-settings: 'rlig' 1, 'calt' 1;
   }
 
   ::selection {
-    background-color: hsl(263 70% 65% / 0.3);
-    color: hsl(0 0% 98%);
+    background-color: var(--amber);
+    color: var(--ground);
   }
 
   ::-webkit-scrollbar {
@@ -55,22 +83,61 @@
   }
 
   ::-webkit-scrollbar-track {
-    background: hsl(0 0% 5%);
+    background: var(--ground);
   }
 
   ::-webkit-scrollbar-thumb {
-    background: hsl(0 0% 20%);
-    border-radius: 3px;
+    background: rgb(237 231 220 / 18%);
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: hsl(263 70% 65% / 0.6);
+    background: var(--amber);
   }
 }
 
 @layer components {
+  /* ---- ECHO primitives ---------------------------------------------- */
+
+  /* Tiny wide-tracked caps. ECHO's connective tissue. */
+  .label {
+    @apply font-sans uppercase;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    color: var(--readable);
+  }
+
+  /* Display type: Syne, tight. */
+  .display {
+    font-family: var(--font-syne), system-ui, sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 0.95;
+  }
+
+  .hairline-t {
+    border-top: 1px solid var(--hairline);
+  }
+
+  .hairline-b {
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  /* Oversized ghost numeral used to index sections. */
+  .ghost-num {
+    font-family: var(--font-syne), system-ui, sans-serif;
+    font-weight: 800;
+    line-height: 0.8;
+    letter-spacing: -0.04em;
+    color: transparent;
+    -webkit-text-stroke: 1px rgb(237 231 220 / 16%);
+  }
+
+  /* ---- Names the existing components still rely on ------------------- */
+
   .gradient-text {
-    @apply bg-gradient-to-r from-violet-400 via-purple-400 to-indigo-400 bg-clip-text text-transparent;
+    background-image: linear-gradient(100deg, var(--amber), #f0b374 55%, var(--ink));
+    @apply bg-clip-text text-transparent;
   }
 
   .gradient-border {
@@ -82,35 +149,39 @@
     position: absolute;
     inset: 0;
     padding: 1px;
-    background: linear-gradient(135deg, hsl(263 70% 65% / 0.5), transparent, hsl(263 70% 65% / 0.3));
-    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    background: linear-gradient(135deg, var(--hairline), transparent 60%);
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
     -webkit-mask-composite: xor;
     mask-composite: exclude;
     border-radius: inherit;
     pointer-events: none;
   }
 
-  .glow {
-    box-shadow: 0 0 40px hsl(263 70% 65% / 0.15), 0 0 80px hsl(263 70% 65% / 0.05);
-  }
-
+  /* ECHO has no glow. Kept as no-ops so components referencing them render flat
+   * instead of breaking; they are removed as each section is rebuilt. */
+  .glow,
   .glow-sm {
-    box-shadow: 0 0 20px hsl(263 70% 65% / 0.2);
+    box-shadow: none;
   }
 
   .glass {
-    background: hsl(0 0% 100% / 0.03);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid hsl(0 0% 100% / 0.06);
+    background: var(--ground-sec);
+    border: 1px solid var(--hairline);
   }
 
   .card-hover {
-    @apply transition-all duration-300 hover:border-violet-500/30 hover:shadow-lg hover:shadow-violet-500/5;
+    transition: border-color 0.4s var(--ease-echo), background-color 0.4s var(--ease-echo);
+  }
+
+  .card-hover:hover {
+    border-color: rgb(237 231 220 / 28%);
+    background-color: var(--ground-sec);
   }
 
   .section-padding {
-    @apply py-24 px-4 sm:px-6 lg:px-8;
+    @apply py-28 px-5 sm:px-8 lg:px-12;
   }
 
   .container-inner {
@@ -118,7 +189,8 @@
   }
 
   .skill-bar {
-    @apply h-1.5 rounded-full bg-gradient-to-r from-violet-500 to-indigo-500;
+    @apply h-px rounded-none;
+    background: var(--amber);
     transform-origin: left;
   }
 
@@ -130,88 +202,75 @@
     content: '';
     position: absolute;
     inset: 0;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.035'/%3E%3C/svg%3E");
     pointer-events: none;
     z-index: 0;
   }
 
   .tag {
-    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-violet-500/10 text-violet-300 border border-violet-500/20;
+    @apply inline-flex items-center px-2.5 py-1 text-xs font-medium uppercase;
+    letter-spacing: 0.08em;
+    border: 1px solid var(--hairline);
+    color: var(--ink-sec);
+    border-radius: 2px;
   }
 
   .btn-primary {
-    @apply inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 text-white font-semibold text-sm transition-all duration-200 hover:from-violet-500 hover:to-indigo-500 hover:shadow-lg hover:shadow-violet-500/25 hover:-translate-y-0.5 active:translate-y-0;
+    @apply inline-flex items-center gap-2 px-7 py-3 text-sm font-semibold uppercase;
+    letter-spacing: 0.1em;
+    border-radius: 999px;
+    background: var(--ink);
+    color: var(--ground);
+    transition: background-color 0.4s var(--ease-echo), color 0.4s var(--ease-echo);
+  }
+
+  .btn-primary:hover {
+    background: var(--amber);
+    color: var(--ground);
   }
 
   .btn-secondary {
-    @apply inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-white/5 text-white font-semibold text-sm border border-white/10 transition-all duration-200 hover:bg-white/10 hover:border-white/20 hover:-translate-y-0.5 active:translate-y-0;
+    @apply inline-flex items-center gap-2 px-7 py-3 text-sm font-semibold uppercase;
+    letter-spacing: 0.1em;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink);
+    border: 1px solid var(--hairline);
+    transition: border-color 0.4s var(--ease-echo), color 0.4s var(--ease-echo);
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--ink);
   }
 }
 
-/* Animated gradient orbs */
-.orb {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(80px);
-  animation: float 8s ease-in-out infinite;
-  pointer-events: none;
-}
-
-.orb-1 {
-  width: 600px;
-  height: 600px;
-  background: radial-gradient(circle, hsl(263 70% 65% / 0.12) 0%, transparent 70%);
-  top: -100px;
-  right: -200px;
-  animation-delay: 0s;
-}
-
-.orb-2 {
-  width: 400px;
-  height: 400px;
-  background: radial-gradient(circle, hsl(230 70% 60% / 0.1) 0%, transparent 70%);
-  bottom: -100px;
-  left: -100px;
-  animation-delay: -3s;
-}
-
+/* Orbs belonged to the violet identity. Neutralised rather than deleted so any
+ * component still rendering one shows nothing instead of erroring. */
+.orb,
+.orb-1,
+.orb-2,
 .orb-3 {
-  width: 300px;
-  height: 300px;
-  background: radial-gradient(circle, hsl(300 70% 60% / 0.08) 0%, transparent 70%);
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  animation-delay: -6s;
+  display: none;
 }
 
-@keyframes float {
-  0%, 100% { transform: translateY(0px) scale(1); }
-  33% { transform: translateY(-20px) scale(1.02); }
-  66% { transform: translateY(10px) scale(0.98); }
-}
-
-/* Grid background */
 .grid-bg {
   background-image:
-    linear-gradient(to right, hsl(0 0% 100% / 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, hsl(0 0% 100% / 0.03) 1px, transparent 1px);
-  background-size: 80px 80px;
+    linear-gradient(to right, rgb(237 231 220 / 3.5%) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(237 231 220 / 3.5%) 1px, transparent 1px);
+  background-size: 64px 64px;
 }
 
-/* Timeline styles */
 .timeline-line {
   position: absolute;
   left: 15px;
   top: 30px;
   bottom: 0;
-  width: 2px;
-  background: linear-gradient(to bottom, hsl(263 70% 65% / 0.5), transparent);
+  width: 1px;
+  background: var(--hairline);
 }
 
-/* Loading shimmer */
 .shimmer {
-  background: linear-gradient(90deg, transparent, hsl(0 0% 100% / 0.05), transparent);
+  background: linear-gradient(90deg, transparent, rgb(237 231 220 / 6%), transparent);
   background-size: 200% 100%;
   animation: shimmer 2s infinite;
 }
@@ -221,11 +280,10 @@
   100% { background-position: 200% 0; }
 }
 
-/* Typewriter cursor */
 .typewriter-cursor::after {
   content: '|';
   animation: blink 1s step-end infinite;
-  color: hsl(263 70% 65%);
+  color: var(--amber);
 }
 
 @keyframes blink {
@@ -233,25 +291,17 @@
   50% { opacity: 0; }
 }
 
-/* Hero profile image styles */
-.wavy-clip {
-  clip-path: polygon(20% 0, 100% 0, 100% 100%, 20% 100%, 0 75%, 6% 50%, 0 25%);
+/* Duotone wash over the hero portrait: teal in the shadows, amber in the light. */
+.duotone-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, var(--teal), var(--amber));
+  mix-blend-mode: color;
+  pointer-events: none;
 }
 
 .profile-frame {
   position: relative;
-  border-radius: 1rem;
-}
-
-.profile-frame::before {
-  content: '';
-  position: absolute;
-  inset: -14px;
-  border-radius: inherit;
-  background: linear-gradient(135deg, rgba(124,58,237,0.12), rgba(99,102,241,0.08));
-  filter: blur(22px);
-  z-index: -1;
-  pointer-events: none;
 }
 
 .profile-img-fill {
@@ -259,4 +309,9 @@
   height: 100%;
   display: block;
   object-fit: cover;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .shimmer, .typewriter-cursor::after { animation: none; }
 }
