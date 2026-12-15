@@ -212,7 +212,7 @@ export default function Hero() {
           <div className="absolute inset-0 z-40 flex flex-col items-center justify-center px-4">
             <motion.h1
               style={{ scale: wordScale, letterSpacing: wordTracking }}
-              className="relative z-0 select-none text-center font-display text-[clamp(1.9rem,8.4vw,7.5rem)] font-extrabold uppercase leading-[0.86] text-ink"
+              className="relative z-10 select-none text-center font-display text-[clamp(1.9rem,8.4vw,7.5rem)] font-extrabold uppercase leading-[0.86] text-ink"
               // Two block spans would otherwise be read as "ShahriyarShazib".
               aria-label="Shahriyar Shazib"
             >
@@ -224,19 +224,18 @@ export default function Hero() {
               </motion.span>
             </motion.h1>
 
-            {/* Side bands. The dark reaches in over the ends of the name, so
-                the outer letters fall away into the ground instead of stopping
-                at a hard edge: roughly a letter and a half on a phone, about
-                one on a wide screen, where the type is far larger.
-                They sit between the wordmark and the lines beneath it — at
-                full height above everything they also ate "LARAVEL" down to
-                "AVEL", so the role and tech lines are lifted back over them. */}
+            {/* Side bands: dark drawn in from both edges to frame the stage.
+                They sit BEHIND everything in this layer. Painted over the
+                wordmark they swallowed the first and last letters, so the
+                name read "HAHRIYAR" — the one thing on the page that has to
+                be legible. They darken the ground only; the name and the
+                lines beneath it stay at full strength on top. */}
             <div
-              className="pointer-events-none absolute inset-y-0 left-0 z-10 w-36 bg-[linear-gradient(to_right,rgb(10,12,14)_46%,rgba(10,12,14,0.88)_72%,transparent)] sm:w-52 lg:w-72"
+              className="pointer-events-none absolute inset-y-0 left-0 z-0 w-36 bg-[linear-gradient(to_right,rgb(10,12,14)_46%,rgba(10,12,14,0.88)_72%,transparent)] sm:w-52 lg:w-72"
               aria-hidden="true"
             />
             <div
-              className="pointer-events-none absolute inset-y-0 right-0 z-10 w-36 bg-[linear-gradient(to_left,rgb(10,12,14)_46%,rgba(10,12,14,0.88)_72%,transparent)] sm:w-52 lg:w-72"
+              className="pointer-events-none absolute inset-y-0 right-0 z-0 w-36 bg-[linear-gradient(to_left,rgb(10,12,14)_46%,rgba(10,12,14,0.88)_72%,transparent)] sm:w-52 lg:w-72"
               aria-hidden="true"
             />
 
