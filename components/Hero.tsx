@@ -212,7 +212,7 @@ export default function Hero() {
           <div className="absolute inset-0 z-40 flex flex-col items-center justify-center px-4">
             <motion.h1
               style={{ scale: wordScale, letterSpacing: wordTracking }}
-              className="select-none text-center font-display text-[clamp(1.9rem,8.4vw,7.5rem)] font-extrabold uppercase leading-[0.86] text-ink"
+              className="relative z-0 select-none text-center font-display text-[clamp(1.9rem,8.4vw,7.5rem)] font-extrabold uppercase leading-[0.86] text-ink"
               // Two block spans would otherwise be read as "ShahriyarShazib".
               aria-label="Shahriyar Shazib"
             >
@@ -224,14 +224,30 @@ export default function Hero() {
               </motion.span>
             </motion.h1>
 
-            <p className="label mt-7 text-center !text-ink-sec sm:mt-9">
+            {/* Side bands. The dark reaches in over the ends of the name, so
+                the outer letters fall away into the ground instead of stopping
+                at a hard edge: roughly a letter and a half on a phone, about
+                one on a wide screen, where the type is far larger.
+                They sit between the wordmark and the lines beneath it — at
+                full height above everything they also ate "LARAVEL" down to
+                "AVEL", so the role and tech lines are lifted back over them. */}
+            <div
+              className="pointer-events-none absolute inset-y-0 left-0 z-10 w-36 bg-[linear-gradient(to_right,rgb(10,12,14)_46%,rgba(10,12,14,0.88)_72%,transparent)] sm:w-52 lg:w-72"
+              aria-hidden="true"
+            />
+            <div
+              className="pointer-events-none absolute inset-y-0 right-0 z-10 w-36 bg-[linear-gradient(to_left,rgb(10,12,14)_46%,rgba(10,12,14,0.88)_72%,transparent)] sm:w-52 lg:w-72"
+              aria-hidden="true"
+            />
+
+            <p className="label relative z-20 mt-7 text-center !text-ink-sec sm:mt-9">
               Web Application Developer
             </p>
 
             {/* Second tier: arrives as the portal opens */}
             <motion.div
               style={{ opacity: detailOpacity }}
-              className="mt-6 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 sm:gap-x-6"
+              className="relative z-20 mt-6 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 sm:gap-x-6"
             >
               {['Laravel', 'React', 'MySQL', 'REST APIs'].map((tech) => (
                 <span key={tech} className="label">
