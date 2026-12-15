@@ -136,20 +136,64 @@ export default function Hero() {
   //
   // So the phone gets its own set: the name stays one word at its natural
   // size, and the portal alone carries the motion.
-  const [metrics, setMetrics] = useState({ inset: 27, split: 60, scale: 1.12, track: '-0.05em' });
+  //
+  // Clamping the phone to scale 1 and an 8px split did stop the clipping, but
+  // it also left the phone with no motion worth seeing: the portal moved and
+  // nothing else. The fix is to spend the phone's motion where it has room.
+  // Sideways it has almost none — the name already runs nearly edge to edge —
+  // but vertically there is plenty, so the two lines part up and down instead,
+  // and the scale rises just far enough to read without pushing the ends off.
+  // Three tiers, not two. The font size is clamped, so below ~360px it stops
+  // shrinking with the viewport while the viewport keeps getting narrower —
+  // the name runs nearly edge to edge with about 12px to spare. A 1.045 scale
+  // and a 10px split were measured putting it 3px past both edges at 320px,
+  // so the narrowest tier gets no scale and no sideways split at all, and
+  // carries its motion vertically and through the portal instead.
+  const WIDE = { inset: 27, partY: 16, scale: 1.12, track: '-0.05em' };
+  const [metrics, setMetrics] = useState(WIDE);
   useEffect(() => {
-    const mq = window.matchMedia('(max-width: 767px)');
+    const narrow = window.matchMedia('(max-width: 359px)');
+    const phone = window.matchMedia('(max-width: 767px)');
     const apply = () =>
       setMetrics(
-        mq.matches
-          ? { inset: 14, split: 8, scale: 1, track: '-0.015em' }
-          : { inset: 27, split: 60, scale: 1.12, track: '-0.05em' }
+        narrow.matches
+          ? { inset: 18, partY: 8, scale: 1, track: '-0.02em' }
+          : phone.matches
+            ? { inset: 20, partY: 10, scale: 1.03, track: '-0.015em' }
+            : WIDE
       );
     apply();
-    mq.addEventListener('change', apply);
-    return () => mq.removeEventListener('change', apply);
+    narrow.addEventListener('change', apply);
+    phone.addEventListener('change', apply);
+    return () => {
+      narrow.removeEventListener('change', apply);
+      phone.removeEventListener('change', apply);
+    };
+    // WIDE is a module-level constant in all but name; it never changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const closedInset = metrics.inset;
+
+  // The ambient drift below is held back until the page has settled. Measured
+  // running from the first frame it cost 0.8s of LCP and three performance
+  // points on mobile (5.2s / 81 against 4.4s / 84): a large gradient repainting
+  // under the blend-mode layer competes with the work that actually gets the
+  // page on screen. Started late it costs nothing and still does its job,
+  // which is to keep the stage alive for someone who is sitting and looking.
+  const [ambient, setAmbient] = useState(false);
+  useEffect(() => {
+    if (reduce) return;
+    const start = () => setAmbient(true);
+    const ric = (window as Window & { requestIdleCallback?: typeof requestIdleCallback })
+      .requestIdleCallback;
+    if (ric) {
+      const id = ric(start, { timeout: 4000 });
+      return () => (window as Window & { cancelIdleCallback?: typeof cancelIdleCallback })
+        .cancelIdleCallback?.(id);
+    }
+    const t = setTimeout(start, 3000);
+    return () => clearTimeout(t);
+  }, [reduce]);
 
   const inset = useTransform(p, [0, 1], [closedInset, 0]);
   const clipPath = useMotionTemplate`inset(0 ${inset}% 0 ${inset}%)`;
@@ -159,8 +203,15 @@ export default function Hero() {
   // tracking, not at the zoomed end of the scroll.
   const wordScale = useTransform(splitP, [0, 1], [1, metrics.scale]);
   const wordTracking = useTransform(splitP, [0, 1], ['0em', metrics.track]);
-  const splitLeft = useTransform(splitP, [0, 1], [0, -metrics.split]);
-  const splitRight = useTransform(splitP, [0, 1], [0, metrics.split]);
+  // The lines part vertically, and only vertically. They used to slide apart
+  // sideways as well — ECHO's signature move — but measured at half scroll
+  // that put "Shahriyar" 32px left of centre and 67px at full scroll, and
+  // because it is the longer of the two lines the whole wordmark read as
+  // left-aligned rather than as a deliberate split. Scale, tracking and the
+  // vertical parting are all symmetric about the centre line, so the name now
+  // stays centred wherever the scroll happens to be.
+  const partUp = useTransform(splitP, [0, 1], [0, -metrics.partY]);
+  const partDown = useTransform(splitP, [0, 1], [0, metrics.partY]);
   const detailOpacity = useTransform(p, [0, 0.45, 1], [0, 0, 1]);
   const hintOpacity = useTransform(p, [0, 0.25], [1, 0]);
 
@@ -173,8 +224,14 @@ export default function Hero() {
           <motion.div style={{ clipPath }} className="absolute inset-0 z-10">
             <div className="absolute inset-0 bg-ground-sec" aria-hidden="true" />
             <div className="grid-bg absolute inset-0" aria-hidden="true" />
+            {/* The warm wash drifts on a long loop. Without it the stage is
+                completely still until someone scrolls, which reads as a static
+                image rather than a page that is alive. One transformed element,
+                so it stays cheap. */}
             <motion.div
               style={{ scale: imageScale }}
+              animate={ambient ? { x: ['-2.5%', '2.5%', '-2.5%'], y: ['-2%', '1.5%', '-2%'] } : undefined}
+              transition={{ duration: 19, repeat: Infinity, ease: 'easeInOut' }}
               className="absolute inset-0 bg-[radial-gradient(ellipse_60%_50%_at_50%_45%,rgba(232,145,60,0.16),transparent_70%)]"
               aria-hidden="true"
             />
@@ -203,12 +260,14 @@ export default function Hero() {
             />
           </motion.div>
 
-          {/* Wordmark: the two lines part in opposite directions.
-              This used to split each line mid-word — "Shah|riyar" — which is
-              what ECHO does, but ECHO's wordmark is one short word where the
-              gap still reads as kerning. At nine letters it just read as two
-              words, "SHAH RIYAR", at every width. Moving whole lines keeps
-              each name intact and still parts with the portal. */}
+          {/* Wordmark: the two lines part vertically as the portal opens.
+              Two earlier versions of this move are worth not repeating. It
+              first split each line mid-word — "Shah|riyar", which is what ECHO
+              does — but ECHO's wordmark is one short word where the gap still
+              reads as kerning; at nine letters it just read as two words. It
+              then moved whole lines sideways, which kept both names intact but
+              pulled them off centre. Vertical parting is symmetric, so it
+              works at any width and never fights the centring. */}
           <div className="absolute inset-0 z-40 flex flex-col items-center justify-center px-4">
             <motion.h1
               style={{ scale: wordScale, letterSpacing: wordTracking }}
@@ -216,11 +275,35 @@ export default function Hero() {
               // Two block spans would otherwise be read as "ShahriyarShazib".
               aria-label="Shahriyar Shazib"
             >
-              <motion.span style={{ x: splitLeft }} className="block whitespace-nowrap">
-                Shahriyar
+              {/* Two spans per line, because one element cannot take both a
+                  scroll-driven motion value and a mount animation on the same
+                  axis. Outer: the entrance, played once. Inner: the portal's
+                  own transforms, driven by scroll for as long as the page lives. */}
+              <motion.span
+                initial={reduce ? false : { y: '0.42em' }}
+                animate={{ y: 0 }}
+                transition={{ duration: 1.1, ease: EASE, delay: 0.08 }}
+                className="block"
+              >
+                <motion.span
+                  style={{ y: partUp }}
+                  className="block whitespace-nowrap"
+                >
+                  Shahriyar
+                </motion.span>
               </motion.span>
-              <motion.span style={{ x: splitRight }} className="block whitespace-nowrap">
-                Shazib
+              <motion.span
+                initial={reduce ? false : { y: '-0.42em' }}
+                animate={{ y: 0 }}
+                transition={{ duration: 1.1, ease: EASE, delay: 0.18 }}
+                className="block"
+              >
+                <motion.span
+                  style={{ y: partDown }}
+                  className="block whitespace-nowrap"
+                >
+                  Shazib
+                </motion.span>
               </motion.span>
             </motion.h1>
 
@@ -239,9 +322,14 @@ export default function Hero() {
               aria-hidden="true"
             />
 
-            <p className="label relative z-20 mt-7 text-center !text-ink-sec sm:mt-9">
+            <motion.p
+              initial={reduce ? false : { opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, ease: EASE, delay: 0.55 }}
+              className="label relative z-20 mt-9 text-center !text-ink-sec sm:mt-12"
+            >
               Web Application Developer
-            </p>
+            </motion.p>
 
             {/* Second tier: arrives as the portal opens */}
             <motion.div
@@ -261,8 +349,11 @@ export default function Hero() {
             className="left-5 top-24 sm:left-8 lg:left-12"
             lines={['Est. 2021', 'Dhaka, Bangladesh']}
           />
+          {/* Below 360px this collided with "Available for work" in the
+              opposite corner — the two ran together as one line. The status
+              is the more useful of the two, so this one stands down there. */}
           <CornerMeta
-            className="bottom-10 right-5 sm:bottom-14 sm:right-8 lg:right-12"
+            className="bottom-10 right-5 hidden min-[360px]:flex sm:bottom-14 sm:right-8 lg:right-12"
             lines={['Currently', 'Analyzen Bangladesh']}
             align="right"
           />
