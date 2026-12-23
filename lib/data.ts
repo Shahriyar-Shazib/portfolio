@@ -31,7 +31,7 @@ export const stats: Stat[] = [
 export const skills: Skill[] = [
   // Backend
   { name: 'Laravel', category: 'backend', level: 95 },
-  { name: 'PHP', category: 'backend', level: 92 },
+  { name: 'PHP', category: 'backend', level: 95 },
   { name: 'REST APIs', category: 'backend', level: 90 },
   { name: 'Sanctum', category: 'backend', level: 88 },
   // Frontend

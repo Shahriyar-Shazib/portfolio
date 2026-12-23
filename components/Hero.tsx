@@ -11,8 +11,8 @@ import {
   useReducedMotion,
 } from 'framer-motion';
 import { ArrowDown, ArrowUpRight, Download, Github, Gitlab, Linkedin, Mail } from 'lucide-react';
-import { contact, socials } from '@/lib/data';
-import { asset } from '@/lib/utils';
+import { contact, experiences, socials } from '@/lib/data';
+import { asset, cn } from '@/lib/utils';
 
 const ROLES = [
   'Laravel Specialist',
@@ -20,6 +20,27 @@ const ROLES = [
   'Full Stack Engineer',
   'API Architect',
   'PHP Expert',
+];
+
+/**
+ * The quick facts beside the intro paragraph. The right-hand column used to
+ * hold nothing but the two buttons and the social row, pinned to the bottom,
+ * which left its whole upper half blank next to a three-line paragraph.
+ *
+ * Everything here is read from `lib/data` where the data already exists, so
+ * the strip cannot drift out of step with the Experience section below it.
+ */
+const currentRole = experiences.find((e) => e.current) ?? experiences[0];
+
+const HERO_FACTS: { term: string; detail: string; meta?: string }[] = [
+  { term: 'Based', detail: contact.location, meta: 'GMT+6 \u00b7 open to remote' },
+  { term: 'Currently', detail: `${currentRole.role}, ${currentRole.company}`, meta: currentRole.period },
+  {
+    term: 'Building',
+    detail: 'Microzen 2, an in-house SaaS micro-finance platform',
+    meta: 'Admin \u00b7 HRM \u00b7 MIS \u00b7 IMS',
+  },
+  { term: 'Works in', detail: 'Laravel \u00b7 React \u00b7 MySQL \u00b7 REST APIs', meta: 'Sanctum, Docker, AWS, Git' },
 ];
 
 const SOCIAL_ICONS: Record<string, typeof Github> = {
@@ -403,6 +424,24 @@ export default function Hero() {
           </div>
 
           <div className="flex flex-col justify-end gap-8">
+            <dl>
+              {HERO_FACTS.map((fact, i) => (
+                <div
+                  key={fact.term}
+                  className={cn(
+                    'flex flex-col gap-1 py-4 sm:flex-row sm:gap-6',
+                    i > 0 && 'hairline-t',
+                  )}
+                >
+                  <dt className="label shrink-0 sm:w-28 sm:pt-1">{fact.term}</dt>
+                  <dd className="text-sm leading-relaxed">
+                    <span className="text-ink">{fact.detail}</span>
+                    {fact.meta && <span className="mt-1 block text-ink-sec">{fact.meta}</span>}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+
             <div className="flex flex-wrap gap-3">
               <a href="#projects" className="btn-primary">
                 View My Work
