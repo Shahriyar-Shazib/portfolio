@@ -10,7 +10,7 @@ export default function Stats() {
   const rise = reduce ? {} : { initial: { opacity: 0, y: 16 }, whileInView: { opacity: 1, y: 0 } };
 
   return (
-    <section className="relative px-5 py-20 sm:px-8 lg:px-12">
+    <section className="relative px-5 py-10 sm:px-8 sm:py-12 lg:px-12">
       <div className="container-inner">
         <div className="grid grid-cols-2 lg:grid-cols-4">
           {stats.map((stat, i) => (
