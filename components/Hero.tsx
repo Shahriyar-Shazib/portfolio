@@ -363,12 +363,40 @@ export default function Hero() {
                 </span>
               ))}
             </motion.div>
+
+            {/* Third tier. The stage named him and listed his stack but said
+                nothing about the work, leaving ~176px of dead centre between
+                the tech row and the corner metadata. This fills it with the
+                one thing a visitor wants in the first five seconds: what he
+                has actually built. Rides the same detailOpacity as the tech
+                row, so it arrives as the portal opens rather than sitting on
+                the closed stage. */}
+            <motion.div
+              style={{ opacity: detailOpacity }}
+              className="relative z-20 mt-8 flex max-w-xl flex-col items-center gap-5 px-2 text-center sm:mt-10 sm:max-w-2xl"
+            >
+              <span className="hairline-t block w-12" aria-hidden="true" />
+              <p className="text-sm leading-relaxed text-readable sm:text-base">
+                Four years turning business processes into software — micro-finance
+                platforms, POS and inventory systems, recruitment tools and aviation
+                portals — built on <span className="text-ink">Laravel</span> and{' '}
+                <span className="text-ink">React</span>, over REST APIs that web and
+                mobile clients share.
+              </p>
+              <div className="hidden flex-wrap items-center justify-center gap-x-4 gap-y-2 min-[420px]:flex">
+                {['Micro-finance', 'POS', 'Recruitment', 'Aviation', 'E-commerce'].map((domain) => (
+                  <span key={domain} className="label">
+                    {domain}
+                  </span>
+                ))}
+              </div>
+            </motion.div>
           </div>
 
           {/* Corner metadata, held through the whole portal */}
           <CornerMeta
             className="left-5 top-24 sm:left-8 lg:left-12"
-            lines={['Est. 2021', 'Dhaka, Bangladesh']}
+            lines={['Based in', 'Dhaka, Bangladesh']}
           />
           {/* Below 360px this collided with "Available for work" in the
               opposite corner — the two ran together as one line. The status
