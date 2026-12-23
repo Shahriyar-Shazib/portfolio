@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import { useRef, useState, useEffect } from 'react';
+import { useRef, useState, useEffect } from "react";
 import {
   motion,
   AnimatePresence,
@@ -9,17 +9,25 @@ import {
   useMotionValue,
   useMotionTemplate,
   useReducedMotion,
-} from 'framer-motion';
-import { ArrowDown, ArrowUpRight, Download, Github, Gitlab, Linkedin, Mail } from 'lucide-react';
-import { contact, experiences, socials } from '@/lib/data';
-import { asset, cn } from '@/lib/utils';
+} from "framer-motion";
+import {
+  ArrowDown,
+  ArrowUpRight,
+  Download,
+  Github,
+  Gitlab,
+  Linkedin,
+  Mail,
+} from "lucide-react";
+import { contact, experiences, socials } from "@/lib/data";
+import { asset, cn } from "@/lib/utils";
 
 const ROLES = [
-  'Laravel Specialist',
-  'React Developer',
-  'Full Stack Engineer',
-  'API Architect',
-  'PHP Expert',
+  "Laravel Specialist",
+  "React Developer",
+  "Full Stack Engineer",
+  "API Architect",
+  "PHP Expert",
 ];
 
 /**
@@ -33,14 +41,26 @@ const ROLES = [
 const currentRole = experiences.find((e) => e.current) ?? experiences[0];
 
 const HERO_FACTS: { term: string; detail: string; meta?: string }[] = [
-  { term: 'Based', detail: contact.location, meta: 'GMT+6 \u00b7 open to remote' },
-  { term: 'Currently', detail: `${currentRole.role}, ${currentRole.company}`, meta: currentRole.period },
   {
-    term: 'Building',
-    detail: 'Microzen 2, an in-house SaaS micro-finance platform',
-    meta: 'Admin \u00b7 HRM \u00b7 MIS \u00b7 IMS',
+    term: "Based",
+    detail: contact.location,
+    meta: "GMT+6 \u00b7 open to remote",
   },
-  { term: 'Works in', detail: 'Laravel \u00b7 React \u00b7 MySQL \u00b7 REST APIs', meta: 'Sanctum, Docker, AWS, Git' },
+  {
+    term: "Currently",
+    detail: `${currentRole.role}, ${currentRole.company}`,
+    meta: currentRole.period,
+  },
+  {
+    term: "Building",
+    detail: "Microzen 2, an in-house SaaS micro-finance platform",
+    meta: "Admin \u00b7 HRM \u00b7 MIS \u00b7 IMS",
+  },
+  {
+    term: "Works in",
+    detail: "Laravel \u00b7 React \u00b7 MySQL \u00b7 REST APIs",
+    meta: "Sanctum, Docker, AWS, Git",
+  },
 ];
 
 const SOCIAL_ICONS: Record<string, typeof Github> = {
@@ -66,28 +86,31 @@ function RotatingRole({ paused }: { paused: boolean }) {
 
   if (paused) {
     // No rotation under reduced motion: show every role instead of hiding four.
-    return <span className="text-ink-sec">{ROLES.join(' · ')}</span>;
+    return <span className="text-ink-sec">{ROLES.join(" · ")}</span>;
   }
 
   return (
     <>
       {/* Screen readers get the whole list once, not a line that mutates. */}
-      <span className="sr-only">{ROLES.join(', ')}</span>
+      <span className="sr-only">{ROLES.join(", ")}</span>
       {/* The roles slide through a clipped line rather than crossfading.
           Fading meant every change passed through frames where the text sat
           at a fraction of its opacity — contrast audits sample those frames
           and read it as ~1:1 against the ground, which is both a failing
           score and, briefly, true. Sliding keeps the text at full strength
           the whole way and clips it at the line box instead. */}
-      <span className="relative inline-block overflow-hidden align-bottom" aria-hidden="true">
+      <span
+        className="relative inline-block overflow-hidden align-bottom"
+        aria-hidden="true"
+      >
         {/* Reserves the line box so rotating never shifts the layout. */}
         <span className="invisible whitespace-nowrap">{LONGEST_ROLE}</span>
         <AnimatePresence mode="wait">
           <motion.span
             key={i}
-            initial={{ y: '110%' }}
-            animate={{ y: '0%' }}
-            exit={{ y: '-110%' }}
+            initial={{ y: "110%" }}
+            animate={{ y: "0%" }}
+            exit={{ y: "-110%" }}
             transition={{ duration: 0.45, ease: EASE }}
             className="absolute left-0 top-0 whitespace-nowrap text-ink"
           >
@@ -102,18 +125,22 @@ function RotatingRole({ paused }: { paused: boolean }) {
 function CornerMeta({
   className,
   lines,
-  align = 'left',
+  align = "left",
 }: {
   className: string;
   lines: [string, string];
-  align?: 'left' | 'right';
+  align?: "left" | "right";
 }) {
   return (
-    <div className={`pointer-events-none absolute z-50 flex flex-col gap-1 ${className}`}>
-      <span className={`label ${align === 'right' ? 'text-right' : ''}`}>{lines[0]}</span>
+    <div
+      className={`pointer-events-none absolute z-50 flex flex-col gap-1 ${className}`}
+    >
+      <span className={`label ${align === "right" ? "text-right" : ""}`}>
+        {lines[0]}
+      </span>
       <span
         className={`font-display text-sm tracking-display text-ink ${
-          align === 'right' ? 'text-right' : ''
+          align === "right" ? "text-right" : ""
         }`}
       >
         {lines[1]}
@@ -128,7 +155,7 @@ export default function Hero() {
 
   const { scrollYProgress } = useScroll({
     target: trackRef,
-    offset: ['start start', 'end end'],
+    offset: ["start start", "end end"],
   });
 
   // Under reduced motion the portal renders in its final, open state: the
@@ -170,25 +197,25 @@ export default function Hero() {
   // and a 10px split were measured putting it 3px past both edges at 320px,
   // so the narrowest tier gets no scale and no sideways split at all, and
   // carries its motion vertically and through the portal instead.
-  const WIDE = { inset: 27, partY: 16, scale: 1.12, track: '-0.05em' };
+  const WIDE = { inset: 27, partY: 16, scale: 1.12, track: "-0.05em" };
   const [metrics, setMetrics] = useState(WIDE);
   useEffect(() => {
-    const narrow = window.matchMedia('(max-width: 359px)');
-    const phone = window.matchMedia('(max-width: 767px)');
+    const narrow = window.matchMedia("(max-width: 359px)");
+    const phone = window.matchMedia("(max-width: 767px)");
     const apply = () =>
       setMetrics(
         narrow.matches
-          ? { inset: 18, partY: 8, scale: 1, track: '-0.02em' }
+          ? { inset: 18, partY: 8, scale: 1, track: "-0.02em" }
           : phone.matches
-            ? { inset: 20, partY: 10, scale: 1.03, track: '-0.015em' }
-            : WIDE
+            ? { inset: 20, partY: 10, scale: 1.03, track: "-0.015em" }
+            : WIDE,
       );
     apply();
-    narrow.addEventListener('change', apply);
-    phone.addEventListener('change', apply);
+    narrow.addEventListener("change", apply);
+    phone.addEventListener("change", apply);
     return () => {
-      narrow.removeEventListener('change', apply);
-      phone.removeEventListener('change', apply);
+      narrow.removeEventListener("change", apply);
+      phone.removeEventListener("change", apply);
     };
     // WIDE is a module-level constant in all but name; it never changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -205,12 +232,15 @@ export default function Hero() {
   useEffect(() => {
     if (reduce) return;
     const start = () => setAmbient(true);
-    const ric = (window as Window & { requestIdleCallback?: typeof requestIdleCallback })
-      .requestIdleCallback;
+    const ric = (
+      window as Window & { requestIdleCallback?: typeof requestIdleCallback }
+    ).requestIdleCallback;
     if (ric) {
       const id = ric(start, { timeout: 4000 });
-      return () => (window as Window & { cancelIdleCallback?: typeof cancelIdleCallback })
-        .cancelIdleCallback?.(id);
+      return () =>
+        (
+          window as Window & { cancelIdleCallback?: typeof cancelIdleCallback }
+        ).cancelIdleCallback?.(id);
     }
     const t = setTimeout(start, 3000);
     return () => clearTimeout(t);
@@ -223,7 +253,7 @@ export default function Hero() {
   // Same reasoning: at rest the name should sit at its natural size and
   // tracking, not at the zoomed end of the scroll.
   const wordScale = useTransform(splitP, [0, 1], [1, metrics.scale]);
-  const wordTracking = useTransform(splitP, [0, 1], ['0em', metrics.track]);
+  const wordTracking = useTransform(splitP, [0, 1], ["0em", metrics.track]);
   // The lines part vertically, and only vertically. They used to slide apart
   // sideways as well — ECHO's signature move — but measured at half scroll
   // that put "Shahriyar" 32px left of centre and 67px at full scroll, and
@@ -243,7 +273,10 @@ export default function Hero() {
         <div className="sticky top-0 h-screen w-full overflow-hidden bg-ground">
           {/* Typographic ground: the wordmark is the subject, not a backdrop */}
           <motion.div style={{ clipPath }} className="absolute inset-0 z-10">
-            <div className="absolute inset-0 bg-ground-sec" aria-hidden="true" />
+            <div
+              className="absolute inset-0 bg-ground-sec"
+              aria-hidden="true"
+            />
             <div className="grid-bg absolute inset-0" aria-hidden="true" />
             {/* The warm wash drifts on a long loop. Without it the stage is
                 completely still until someone scrolls, which reads as a static
@@ -251,8 +284,12 @@ export default function Hero() {
                 so it stays cheap. */}
             <motion.div
               style={{ scale: imageScale }}
-              animate={ambient ? { x: ['-2.5%', '2.5%', '-2.5%'], y: ['-2%', '1.5%', '-2%'] } : undefined}
-              transition={{ duration: 19, repeat: Infinity, ease: 'easeInOut' }}
+              animate={
+                ambient
+                  ? { x: ["-2.5%", "2.5%", "-2.5%"], y: ["-2%", "1.5%", "-2%"] }
+                  : undefined
+              }
+              transition={{ duration: 19, repeat: Infinity, ease: "easeInOut" }}
               className="absolute inset-0 bg-[radial-gradient(ellipse_60%_50%_at_50%_45%,rgba(232,145,60,0.16),transparent_70%)]"
               aria-hidden="true"
             />
@@ -260,7 +297,10 @@ export default function Hero() {
               className="absolute inset-0 bg-[radial-gradient(ellipse_40%_40%_at_75%_80%,rgba(46,107,114,0.18),transparent_70%)]"
               aria-hidden="true"
             />
-            <motion.div style={{ opacity: duotoneOpacity }} className="duotone-overlay" />
+            <motion.div
+              style={{ opacity: duotoneOpacity }}
+              className="duotone-overlay"
+            />
             {/* Vignette. The amber and teal washes lifted the corners enough
                 that the ground read brown rather than black, and the wordmark
                 sat on a haze instead of a dark field. This pulls the edges
@@ -301,7 +341,7 @@ export default function Hero() {
                   axis. Outer: the entrance, played once. Inner: the portal's
                   own transforms, driven by scroll for as long as the page lives. */}
               <motion.span
-                initial={reduce ? false : { y: '0.42em' }}
+                initial={reduce ? false : { y: "0.42em" }}
                 animate={{ y: 0 }}
                 transition={{ duration: 1.1, ease: EASE, delay: 0.08 }}
                 className="block"
@@ -314,7 +354,7 @@ export default function Hero() {
                 </motion.span>
               </motion.span>
               <motion.span
-                initial={reduce ? false : { y: '-0.42em' }}
+                initial={reduce ? false : { y: "-0.42em" }}
                 animate={{ y: 0 }}
                 transition={{ duration: 1.1, ease: EASE, delay: 0.18 }}
                 className="block"
@@ -357,7 +397,7 @@ export default function Hero() {
               style={{ opacity: detailOpacity }}
               className="relative z-20 mt-6 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 sm:gap-x-6"
             >
-              {['Laravel', 'React', 'MySQL', 'REST APIs'].map((tech) => (
+              {["Laravel", "React", "MySQL", "REST APIs"].map((tech) => (
                 <span key={tech} className="label">
                   {tech}
                 </span>
@@ -377,14 +417,21 @@ export default function Hero() {
             >
               <span className="hairline-t block w-12" aria-hidden="true" />
               <p className="text-sm leading-relaxed text-readable sm:text-base">
-                Four years turning business processes into software — micro-finance
-                platforms, POS and inventory systems, recruitment tools and aviation
-                portals — built on <span className="text-ink">Laravel</span> and{' '}
-                <span className="text-ink">React</span>, over REST APIs that web and
-                mobile clients share.
+                Four years turning business processes into software —
+                micro-finance platforms, POS and inventory systems, recruitment
+                tools and aviation portals — built on{" "}
+                <span className="text-ink">Laravel</span> and{" "}
+                <span className="text-ink">React</span>, over REST APIs that web
+                and mobile clients share.
               </p>
               <div className="hidden flex-wrap items-center justify-center gap-x-4 gap-y-2 min-[420px]:flex">
-                {['Micro-finance', 'POS', 'Recruitment', 'Aviation', 'E-commerce'].map((domain) => (
+                {[
+                  "Micro-finance",
+                  "POS",
+                  "Recruitment",
+                  "Aviation",
+                  "E-commerce",
+                ].map((domain) => (
                   <span key={domain} className="label">
                     {domain}
                   </span>
@@ -396,14 +443,14 @@ export default function Hero() {
           {/* Corner metadata, held through the whole portal */}
           <CornerMeta
             className="left-5 top-24 sm:left-8 lg:left-12"
-            lines={['Based in', 'Dhaka, Bangladesh']}
+            lines={["Based in", "Dhaka, Bangladesh"]}
           />
           {/* Below 360px this collided with "Available for work" in the
               opposite corner — the two ran together as one line. The status
               is the more useful of the two, so this one stands down there. */}
           <CornerMeta
             className="bottom-10 right-5 hidden min-[360px]:flex sm:bottom-14 sm:right-8 lg:right-12"
-            lines={['Currently', 'Analyzen Bangladesh']}
+            lines={["Currently", "Analyzen Bangladesh"]}
             align="right"
           />
           <div className="pointer-events-none absolute bottom-10 left-5 z-50 flex flex-col gap-1 sm:bottom-14 sm:left-8 lg:left-12">
@@ -427,7 +474,11 @@ export default function Hero() {
               <span className="label">Scroll</span>
               <motion.span
                 animate={{ y: [0, 7, 0] }}
-                transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
+                transition={{
+                  duration: 1.8,
+                  repeat: Infinity,
+                  ease: "easeInOut",
+                }}
               >
                 <ArrowDown className="h-4 w-4 text-ink-sec" />
               </motion.span>
@@ -439,43 +490,37 @@ export default function Hero() {
       {/* Introduction */}
       <div className="relative z-10 bg-ground section-padding">
         <div className="container-inner grid gap-12 lg:grid-cols-[1.1fr_1fr] lg:gap-20">
-          <div>
-            <p className="label mb-7">Available for new opportunities</p>
-            <p className="font-display text-3xl leading-[1.15] tracking-display text-ink sm:text-4xl lg:text-[2.75rem]">
-              <RotatingRole paused={!!reduce} />
-            </p>
-            <p className="mt-8 max-w-xl text-base leading-relaxed text-readable sm:text-lg">
-              Full Stack Developer with <span className="text-ink">4+ years</span> of experience
-              building scalable web applications and enterprise systems. Passionate about clean
-              architecture, performance, and developer experience.
-            </p>
-          </div>
-
-          <div className="flex flex-col justify-end gap-8">
-            <dl>
-              {HERO_FACTS.map((fact, i) => (
-                <div
-                  key={fact.term}
-                  className={cn(
-                    'flex flex-col gap-1 py-4 sm:flex-row sm:gap-6',
-                    i > 0 && 'hairline-t',
-                  )}
-                >
-                  <dt className="label shrink-0 sm:w-28 sm:pt-1">{fact.term}</dt>
-                  <dd className="text-sm leading-relaxed">
-                    <span className="text-ink">{fact.detail}</span>
-                    {fact.meta && <span className="mt-1 block text-ink-sec">{fact.meta}</span>}
-                  </dd>
-                </div>
-              ))}
-            </dl>
+          {/* Left: the pitch, then the two things to do about it. The buttons
+              and the social row used to live in the right-hand column, which
+              left this one ending at the paragraph while the facts beside it
+              ran ~310px further down — a column of dead space under the only
+              prose on the screen. Under the pitch they also read in the right
+              order: who he is, then hire him. */}
+          <div className="flex flex-col gap-10">
+            <div>
+              <p className="label mb-7">Available for new opportunities</p>
+              <p className="font-display text-3xl leading-[1.15] tracking-display text-ink sm:text-4xl lg:text-[2.75rem]">
+                <RotatingRole paused={!!reduce} />
+              </p>
+              <p className="mt-8 max-w-xl text-base leading-relaxed text-readable sm:text-lg">
+                Full Stack Developer with{" "}
+                <span className="text-ink">4+ years</span> of experience
+                building scalable web applications and enterprise systems.
+                Passionate about clean architecture, performance, and developer
+                experience.
+              </p>
+            </div>
 
             <div className="flex flex-wrap gap-3">
               <a href="#projects" className="btn-primary">
                 View My Work
                 <ArrowUpRight className="h-4 w-4" />
               </a>
-              <a href={asset(contact.resume)} download className="btn-secondary">
+              <a
+                href={asset(contact.resume)}
+                download
+                className="btn-secondary"
+              >
                 <Download className="h-4 w-4" />
                 Download CV
               </a>
@@ -488,13 +533,15 @@ export default function Hero() {
                   href: s.href,
                   label: s.label,
                 })),
-                { icon: Mail, href: `mailto:${contact.email}`, label: 'Email' },
+                { icon: Mail, href: `mailto:${contact.email}`, label: "Email" },
               ].map(({ icon: Icon, href, label }) => (
                 <a
                   key={label}
                   href={href}
-                  target={href.startsWith('http') ? '_blank' : undefined}
-                  rel={href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                  target={href.startsWith("http") ? "_blank" : undefined}
+                  rel={
+                    href.startsWith("http") ? "noopener noreferrer" : undefined
+                  }
                   aria-label={label}
                   className="text-ink-sec transition-colors duration-300 ease-echo hover:text-amber"
                 >
@@ -502,6 +549,32 @@ export default function Hero() {
                 </a>
               ))}
             </div>
+          </div>
+
+          <div>
+            <dl>
+              {HERO_FACTS.map((fact, i) => (
+                <div
+                  key={fact.term}
+                  className={cn(
+                    "flex flex-col gap-1 py-4 sm:flex-row sm:gap-6",
+                    i > 0 && "hairline-t",
+                  )}
+                >
+                  <dt className="label shrink-0 sm:w-28 sm:pt-1">
+                    {fact.term}
+                  </dt>
+                  <dd className="text-sm leading-relaxed">
+                    <span className="text-ink">{fact.detail}</span>
+                    {fact.meta && (
+                      <span className="mt-1 block text-ink-sec">
+                        {fact.meta}
+                      </span>
+                    )}
+                  </dd>
+                </div>
+              ))}
+            </dl>
           </div>
         </div>
       </div>
