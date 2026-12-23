@@ -46,7 +46,7 @@ export default function SectionHeader({
       {...rise}
       viewport={{ once: true, margin: '-80px' }}
       transition={{ duration: 0.6, ease: EASE }}
-      className={cn('relative mb-14', className)}
+      className={cn('relative mb-8 sm:mb-10', className)}
     >
       <span
         className="ghost-num pointer-events-none absolute -top-6 left-0 select-none text-[5.5rem] sm:text-[7rem]"
