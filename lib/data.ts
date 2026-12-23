@@ -155,6 +155,31 @@ export const projects: Project[] = [
     ],
   },
   {
+    id: 'dokandesk',
+    title: 'DokanDesk',
+    description:
+      'Bangla order pages for Facebook sellers — cash on delivery, zone-based shipping and abandoned-order recovery.',
+    longDescription:
+      'DokanDesk gives a Facebook seller the one thing a Facebook page cannot do on its own: take an order properly. Each product gets its own Bangla landing page — hero, trust blocks, FAQ and a single-screen order form — shaped around how F-commerce in Bangladesh actually sells, with no account, no cart and no online payment, just a name, a phone number and an address. The form prices the order as the buyer fills it in, so the pack size, the delivery charge for their zone and the final total are all on screen before they commit. Half-finished entries are held against a lead key, which turns the usual silent drop-off into a callback list the seller can work through.',
+    technologies: ['Laravel', 'PHP 8.4', 'Alpine.js', 'Tailwind CSS', 'Vite', 'Meta Pixel'],
+    category: 'fullstack',
+    featured: true,
+    year: '2026',
+    status: 'prototype',
+    accent: 'amber',
+    image: '/projects/dokandesk.webp',
+    live: 'https://fcommerce-sooty.vercel.app/',
+    highlights: [
+      'Bangla-first pages with self-hosted Hind Siliguri webfonts',
+      'Order total recalculated live from pack size and delivery zone',
+      'Zone-based delivery charges, inside Dhaka and outside',
+      'Cash on delivery, with the parcel opened before any money changes hands',
+      'Abandoned-order capture through a lead key and form-open timestamp',
+      'Meta Pixel wired in for Facebook ad conversion tracking',
+      'Honeypot field and Laravel CSRF protecting the public order form',
+    ],
+  },
+  {
     id: 'workhub',
     title: 'WorkHub',
     description:
