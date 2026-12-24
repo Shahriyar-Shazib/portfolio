@@ -1,0 +1,119 @@
+# Portfolio assistant — Phase 1 (retrieval)
+
+**Status:** built, tested, committed locally as `eab6d1f`. **Not pushed.**
+**Date:** 2026-12-24
+
+---
+
+## What was decided, and why
+
+The portfolio is a Next.js **static export** (`output: 'export'`) on GitHub Pages.
+There is no server and no API route, so there is **nowhere to hide an API key** —
+anything in the browser bundle is public.
+
+| Option | Verdict |
+|---|---|
+| Key in the client bundle | Never. `NEXT_PUBLIC_*`, `.env` read at build, GitHub Secrets into a client build — all end up public |
+| Real LLM | Needs a proxy holding the key. No LLM API has a usable free tier |
+| **Retrieval bot (this phase)** | **Chosen.** Free forever, no key, no backend, cannot hallucinate, cannot break |
+
+Phase 2 (Cloudflare Workers AI) stays open — see below.
+
+---
+
+## Files added
+
+| File | Responsibility |
+|---|---|
+| `lib/bot/knowledge.ts` | Builds a searchable index **from `lib/data.ts` at module load**. Nothing is copied, so the bot cannot drift from what the page renders |
+| `lib/bot/retrieve.ts` | Intent patterns + token scoring. `retrieveContext()` is the Phase 2 seam |
+| `lib/bot/answer.ts` | Answer composition. **The one file a model layer replaces** |
+| `components/ChatWidget.tsx` | Panel, suggested chips, links, reduced-motion aware |
+| `app/page.tsx` | Mounts `<ChatWidget />` after `<Footer />` (2 lines) |
+
+No existing component was changed. No dependency was added — `framer-motion`
+and `lucide-react` were already in the project.
+
+---
+
+## What it answers
+
+Greeting · who he is · full stack · any specific technology · current role ·
+work history · years of experience · all projects · any named project or
+company · domain questions ("have you built e-commerce") · backend-vs-frontend
+positioning · location and timezone · availability · contact · CV.
+
+**Questions it refuses to guess at**, by design:
+
+- **Rate / salary** — not in the data → says so, points at email
+- **Education** — not in the data → says so, points at email
+- **Unknown technology** ("do you know Vue") → says it isn't in his published
+  stack, then lists what *is*, which is more use to a recruiter than "no"
+- Anything else ungrounded → explicit miss, never an invented answer
+
+---
+
+## Verification
+
+**Logic** — 60+ questions run through `answer()` directly via a scratch
+harness (Node 22 `--experimental-strip-types`). 0 empty answers.
+Five bugs found this way and fixed:
+
+| Bug | Fix |
+|---|---|
+| "where did you study" returned his *location* | `education` pattern was missing `study/studied` |
+| "what is he doing now" fell through to no answer | `current` pattern was missing bare `now` |
+| "have you built e-commerce" scored 7, threshold was 8 | threshold lowered to 6 |
+| "do you know next.js" gave a bare miss | added the unknown-technology branch |
+| "is he a backend or frontend dev" returned one skill row | added `positioning` intent |
+
+**Browser** — built site served locally and driven end to end:
+
+- Panel background opaque `rgb(16,19,23)`, opacity 1, no bleed-through
+- No horizontal overflow at **375px** (panel 343px) or 1024px
+- Launcher correctly **absent on the landing view**, present after scroll
+- Full question → answer → link → chip round trip confirmed
+
+**Build** — `npx tsc --noEmit` clean; `npm run build` 5/5 pages, export 3/3.
+Home route 78.7 kB / 184 kB first load.
+
+---
+
+## Known gaps (content, not code)
+
+1. **Next.js is not in `lib/data.ts`** — yet this portfolio is built in it.
+   Asked "do you know Next.js", the bot correctly says it isn't in his stack.
+   Worth adding to `skills` if true.
+2. **No education data.** Recruiters ask. Currently an honest miss.
+3. `stats` claims **20+ projects**; `projects` holds 9. The bot says "9 projects
+   are on the site", which is accurate but sits oddly beside the counter.
+
+---
+
+## Phase 2 — Cloudflare Workers AI (not started)
+
+Free and self-limiting: **10,000 Neurons/day**, and on the Workers Free plan
+exceeding it **fails with an error rather than billing**. Workers Free also
+gives 100,000 requests/day. **No API key exists** — the model is reached
+through a Worker binding (`[ai] binding = "AI"`), so there is nothing to leak.
+
+Design: the retrieval layer picks the ~500 relevant tokens, the model only
+phrases the answer. Roughly 10× more messages/day than sending all ~4,500
+tokens of `lib/data.ts` every call, and it grounds harder.
+
+Needs: a Cloudflare account (**check whether signup asks for a card**), a
+Worker with per-IP rate limiting, a `max_tokens` cap, and CORS pinned to the
+site's origin. Avoid the paid-only models (`kimi-k2.6`, `glm-5.x`,
+`deepseek-v4.x`, `inkling-2-small`).
+
+The widget already falls back to local retrieval, so an outage or a spent daily
+allowance degrades the answers rather than showing a broken bot.
+
+---
+
+## Version log
+
+| # | Change |
+|---|---|
+| 1 | Knowledge index, retrieval, answer composition, widget; 5 logic bugs fixed |
+| 2 | Launcher scroll-gated — it was sitting on the hero's corner metadata; header labels stacked, they wrapped to four lines at 23rem |
