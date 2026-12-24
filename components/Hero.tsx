@@ -324,11 +324,11 @@ export default function Hero() {
                 ambient ? { x: ['-2.5%', '2.5%', '-2.5%'], y: ['-2%', '1.5%', '-2%'] } : undefined
               }
               transition={{ duration: 19, repeat: Infinity, ease: 'easeInOut' }}
-              className="absolute inset-0 bg-[radial-gradient(ellipse_60%_50%_at_50%_45%,rgba(232,145,60,0.16),transparent_70%)]"
+              className="absolute inset-0 hero-glow-amber"
               aria-hidden="true"
             />
             <div
-              className="absolute inset-0 bg-[radial-gradient(ellipse_40%_40%_at_75%_80%,rgba(46,107,114,0.18),transparent_70%)]"
+              className="absolute inset-0 hero-glow-teal"
               aria-hidden="true"
             />
             <motion.div style={{ opacity: duotoneOpacity }} className="duotone-overlay" />
@@ -337,17 +337,17 @@ export default function Hero() {
                 sat on a haze instead of a dark field. This pulls the edges
                 back down to the ground colour and leaves the centre lit. */}
             <div
-              className="absolute inset-0 bg-[radial-gradient(ellipse_78%_62%_at_50%_45%,transparent_28%,rgba(10,12,14,0.55)_62%,rgba(10,12,14,0.92)_100%)]"
+              className="absolute inset-0 hero-vignette"
               aria-hidden="true"
             />
             {/* Top and bottom bands, so the navbar and the corner metadata sit
                 on solid dark rather than on the glow. */}
             <div
-              className="absolute inset-x-0 top-0 h-40 bg-[linear-gradient(to_bottom,rgba(10,12,14,0.95),transparent)]"
+              className="absolute inset-x-0 top-0 h-40 hero-fade-top"
               aria-hidden="true"
             />
             <div
-              className="absolute inset-x-0 bottom-0 h-48 bg-[linear-gradient(to_top,rgba(10,12,14,0.95),transparent)]"
+              className="absolute inset-x-0 bottom-0 h-48 hero-fade-bottom"
               aria-hidden="true"
             />
           </motion.div>
@@ -368,11 +368,11 @@ export default function Hero() {
                 be legible. They darken the ground only; the name and the
                 lines beneath it stay at full strength on top. */}
             <div
-              className="pointer-events-none absolute inset-y-0 left-0 z-0 w-36 bg-[linear-gradient(to_right,rgb(10,12,14)_46%,rgba(10,12,14,0.88)_72%,transparent)] sm:w-52 lg:w-72"
+              className="pointer-events-none absolute inset-y-0 left-0 z-0 w-36 hero-edge-l sm:w-52 lg:w-72"
               aria-hidden="true"
             />
             <div
-              className="pointer-events-none absolute inset-y-0 right-0 z-0 w-36 bg-[linear-gradient(to_left,rgb(10,12,14)_46%,rgba(10,12,14,0.88)_72%,transparent)] sm:w-52 lg:w-72"
+              className="pointer-events-none absolute inset-y-0 right-0 z-0 w-36 hero-edge-r sm:w-52 lg:w-72"
               aria-hidden="true"
             />
 

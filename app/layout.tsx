@@ -86,14 +86,25 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className="dark scroll-smooth" suppressHydrationWarning>
       <head>
+        {/*
+          Runs before first paint. The site is a static export, so without this
+          every visitor would get a flash of dark before React hydrates and
+          applies their saved choice. Falls back to the OS setting, and is
+          wrapped in try/catch because localStorage throws in some privacy modes.
+        */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "(function(){try{var t=localStorage.getItem('theme');" +
+              "if(t!=='light'&&t!=='dark'){t=window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';}" +
+              "var e=document.documentElement;e.setAttribute('data-theme',t);" +
+              "e.classList.toggle('dark',t==='dark');}catch(e){}})();",
+          }}
+        />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -124,7 +135,9 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className={`${syne.variable} ${sora.variable} font-sans antialiased bg-background text-foreground`}>
+      <body
+        className={`${syne.variable} ${sora.variable} font-sans antialiased bg-background text-foreground`}
+      >
         {children}
       </body>
     </html>

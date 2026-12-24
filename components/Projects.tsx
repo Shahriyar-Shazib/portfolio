@@ -81,7 +81,7 @@ function ProjectCover({
           {/* Scrim keeps the badges legible over any screenshot and ties the
               shot back into the dark ground. */}
           <div
-            className="absolute inset-0 bg-[linear-gradient(to_top,rgba(10,12,14,0.9),rgba(10,12,14,0.25)_55%,rgba(10,12,14,0.55))]"
+            className="absolute inset-0 card-scrim"
             aria-hidden="true"
           />
         </>
@@ -92,8 +92,8 @@ function ProjectCover({
             className={cn(
               'absolute inset-0',
               tone === 'amber'
-                ? 'bg-[radial-gradient(ellipse_70%_60%_at_30%_70%,rgba(232,145,60,0.20),transparent_70%)]'
-                : 'bg-[radial-gradient(ellipse_70%_60%_at_30%_70%,rgba(46,107,114,0.26),transparent_70%)]'
+                ? 'wash-amber'
+                : 'wash-teal'
             )}
             aria-hidden="true"
           />
@@ -306,7 +306,7 @@ function ProjectModal({
       exit={{ opacity: 0 }}
       transition={{ duration: 0.25, ease: EASE }}
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-end justify-center bg-[rgba(10,12,14,0.82)] backdrop-blur-sm sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center modal-scrim backdrop-blur-sm sm:items-center sm:p-4"
     >
       <motion.div
         ref={panelRef}

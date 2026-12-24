@@ -5,6 +5,7 @@ import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Menu, X } from 'lucide-react';
 import { contact, navItems } from '@/lib/data';
 import { cn } from '@/lib/utils';
+import ThemeToggle from './ThemeToggle';
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
@@ -63,7 +64,7 @@ export default function Navbar() {
           'fixed inset-x-0 top-0 z-50 transition-all duration-500 ease-echo',
           scrolled
             ? 'py-3 bg-ground/85 backdrop-blur-md hairline-b'
-            : 'py-6 border-b border-transparent bg-[linear-gradient(to_bottom,rgba(10,12,14,0.85),transparent)]'
+            : 'py-6 border-b border-transparent scrim-top',
         )}
       >
         <div className="mx-auto flex max-w-[1500px] items-center justify-between px-5 sm:px-8 lg:px-12">
@@ -90,7 +91,7 @@ export default function Navbar() {
                   aria-current={isActive ? 'true' : undefined}
                   className={cn(
                     'label relative py-1 transition-colors duration-300 ease-echo',
-                    isActive ? 'text-ink' : 'hover:text-ink'
+                    isActive ? 'text-ink' : 'hover:text-ink',
                   )}
                 >
                   {item.label}
@@ -106,12 +107,18 @@ export default function Navbar() {
             })}
           </nav>
 
-          <a
-            href={`mailto:${contact.email}`}
-            className="label hidden rounded-full border border-[color:var(--hairline)] px-5 py-2.5 !text-ink transition-colors duration-300 ease-echo hover:border-ink md:inline-flex"
-          >
-            Hire Me
-          </a>
+          <div className="hidden items-center gap-2 md:flex">
+            <ThemeToggle />
+            <a
+              href={`mailto:${contact.email}`}
+              className="label rounded-full border border-[color:var(--hairline)] px-5 py-2.5 !text-ink transition-colors duration-300 ease-echo hover:border-ink"
+            >
+              Hire Me
+            </a>
+          </div>
+
+          {/* Reachable on mobile without opening the menu. */}
+          <ThemeToggle className="md:hidden" />
 
           <button
             className="p-2 text-ink md:hidden"

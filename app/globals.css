@@ -20,7 +20,19 @@
     --ink-sec: #9ea5a8;
     --amber: #e8913c;
     --teal: #2e6b72;
-    --hairline: rgb(237 231 220 / 13%);
+    --hairline: rgb(var(--ink-rgb) / 13%);
+
+    /* Bare channels, so scrims and washes can be written once with an alpha
+     * and still follow the theme. */
+    --ground-rgb: 10 12 14;
+    --ink-rgb: 237 231 220;
+    --amber-glow-rgb: 232 145 60;
+    --teal-rgb: 46 107 114;
+
+    /* Amber carries two jobs. As text it has to clear AA, which on a light
+     * ground forces it down to a muddy brown; as a glow it should stay vivid.
+     * Dark mode can use one value for both - light mode cannot. */
+    --amber-glow: #e8913c;
 
     /* Decorative grey. ~4.0:1 on --ground: FAILS WCAG AA for body text.
      * Use only for large or non-essential type. For body copy use --readable. */
@@ -56,6 +68,48 @@
 
     --ease-echo: cubic-bezier(0.2, 0.8, 0.2, 1);
   }
+
+  /* ---- Light theme -----------------------------------------------------
+   * Every text token here was solved against --ground for WCAG AA rather
+   * than picked by eye: ink 16.1:1, ink-sec 5.7:1, readable 4.5:1, amber
+   * 4.6:1, teal 5.5:1, ink-faint 3.0:1 (large text only, as in dark mode).
+   */
+  [data-theme='light'] {
+    --ground: #f6f3ec;
+    --ground-sec: #ebe7de;
+    --ink: #15181b;
+    --ink-sec: #5b6166;
+    --amber: #9c6128;
+    --amber-glow: #e8913c;
+    --teal: #2e6b72;
+    --hairline: rgb(var(--ink-rgb) / 14%);
+
+    --ground-rgb: 246 243 236;
+    --ink-rgb: 21 24 27;
+
+    --ink-faint: #868d92;
+    --readable: #697075;
+
+    --background: 42 36% 95%;
+    --foreground: 210 12% 9%;
+    --card: 42 25% 90%;
+    --card-foreground: 210 12% 9%;
+    --popover: 42 25% 90%;
+    --popover-foreground: 210 12% 9%;
+    --primary: 29 59% 38%;
+    --primary-foreground: 42 36% 95%;
+    --secondary: 42 25% 90%;
+    --secondary-foreground: 210 12% 9%;
+    --muted: 42 25% 90%;
+    --muted-foreground: 205 5% 44%;
+    --accent: 29 59% 38%;
+    --accent-foreground: 42 36% 95%;
+    --destructive: 0 70% 40%;
+    --destructive-foreground: 42 36% 95%;
+    --border: 41 17% 82%;
+    --input: 41 17% 82%;
+    --ring: 29 59% 38%;
+  }
 }
 
 @layer base {
@@ -70,7 +124,9 @@
 
   body {
     @apply bg-background text-foreground font-sans;
-    font-feature-settings: 'rlig' 1, 'calt' 1;
+    font-feature-settings:
+      'rlig' 1,
+      'calt' 1;
   }
 
   ::selection {
@@ -87,7 +143,7 @@
   }
 
   ::-webkit-scrollbar-thumb {
-    background: rgb(237 231 220 / 18%);
+    background: rgb(var(--ink-rgb) / 18%);
   }
 
   ::-webkit-scrollbar-thumb:hover {
@@ -130,13 +186,13 @@
     line-height: 0.8;
     letter-spacing: -0.04em;
     color: transparent;
-    -webkit-text-stroke: 1px rgb(237 231 220 / 16%);
+    -webkit-text-stroke: 1px rgb(var(--ink-rgb) / 16%);
   }
 
   /* ---- Names the existing components still rely on ------------------- */
 
   .gradient-text {
-    background-image: linear-gradient(100deg, var(--amber), #f0b374 55%, var(--ink));
+    background-image: linear-gradient(100deg, var(--amber), var(--amber-glow) 55%, var(--ink));
     @apply bg-clip-text text-transparent;
   }
 
@@ -172,12 +228,131 @@
   }
 
   .card-hover {
-    transition: border-color 0.4s var(--ease-echo), background-color 0.4s var(--ease-echo);
+    transition:
+      border-color 0.4s var(--ease-echo),
+      background-color 0.4s var(--ease-echo);
   }
 
   .card-hover:hover {
-    border-color: rgb(237 231 220 / 28%);
+    border-color: rgb(var(--ink-rgb) / 28%);
     background-color: var(--ground-sec);
+  }
+
+  /* ---- Scrims and washes ------------------------------------------------
+   * These were Tailwind arbitrary values with the ground colour baked in, so
+   * they stayed near-black whatever the theme. Written against --ground-rgb
+   * they fade to whichever ground is active, which is also why the hero's
+   * edge fades keep working: the portrait has a white background with no
+   * alpha, and in light mode the fade simply meets it.
+   */
+  .scrim-top {
+    background: linear-gradient(to bottom, rgb(var(--ground-rgb) / 0.85), transparent);
+  }
+
+  .hero-fade-top {
+    background: linear-gradient(to bottom, rgb(var(--ground-rgb) / 0.95), transparent);
+  }
+
+  .hero-fade-bottom {
+    background: linear-gradient(to top, rgb(var(--ground-rgb) / 0.95), transparent);
+  }
+
+  .hero-edge-l {
+    background: linear-gradient(
+      to right,
+      rgb(var(--ground-rgb)) 46%,
+      rgb(var(--ground-rgb) / 0.88) 72%,
+      transparent
+    );
+  }
+
+  .hero-edge-r {
+    background: linear-gradient(
+      to left,
+      rgb(var(--ground-rgb)) 46%,
+      rgb(var(--ground-rgb) / 0.88) 72%,
+      transparent
+    );
+  }
+
+  .hero-vignette {
+    background: radial-gradient(
+      ellipse 78% 62% at 50% 45%,
+      transparent 28%,
+      rgb(var(--ground-rgb) / 0.55) 62%,
+      rgb(var(--ground-rgb) / 0.92) 100%
+    );
+  }
+
+  .hero-glow-amber {
+    background: radial-gradient(
+      ellipse 60% 50% at 50% 45%,
+      rgb(var(--amber-glow-rgb) / 0.16),
+      transparent 70%
+    );
+  }
+
+  .hero-glow-teal {
+    background: radial-gradient(
+      ellipse 40% 40% at 75% 80%,
+      rgb(var(--teal-rgb) / 0.18),
+      transparent 70%
+    );
+  }
+
+  .card-scrim {
+    background: linear-gradient(
+      to top,
+      rgb(var(--ground-rgb) / 0.9),
+      rgb(var(--ground-rgb) / 0.25) 55%,
+      rgb(var(--ground-rgb) / 0.55)
+    );
+  }
+
+  .wash-amber {
+    background: radial-gradient(
+      ellipse 70% 60% at 30% 70%,
+      rgb(var(--amber-glow-rgb) / 0.2),
+      transparent 70%
+    );
+  }
+
+  .wash-teal {
+    background: radial-gradient(
+      ellipse 70% 60% at 30% 70%,
+      rgb(var(--teal-rgb) / 0.26),
+      transparent 70%
+    );
+  }
+
+  .modal-scrim {
+    background: rgb(var(--ground-rgb) / 0.82);
+  }
+
+  /* A glow that reads at 16% against near-black disappears against near-white,
+   * so light mode leans on them harder. */
+  [data-theme='light'] .hero-glow-amber {
+    background: radial-gradient(
+      ellipse 60% 50% at 50% 45%,
+      rgb(var(--amber-glow-rgb) / 0.3),
+      transparent 72%
+    );
+  }
+
+  [data-theme='light'] .hero-glow-teal {
+    background: radial-gradient(
+      ellipse 40% 40% at 75% 80%,
+      rgb(var(--teal-rgb) / 0.26),
+      transparent 72%
+    );
+  }
+
+  [data-theme='light'] .wash-amber {
+    background: radial-gradient(
+      ellipse 70% 60% at 30% 70%,
+      rgb(var(--amber-glow-rgb) / 0.34),
+      transparent 70%
+    );
   }
 
   .section-padding {
@@ -221,7 +396,9 @@
     border-radius: 999px;
     background: var(--ink);
     color: var(--ground);
-    transition: background-color 0.4s var(--ease-echo), color 0.4s var(--ease-echo);
+    transition:
+      background-color 0.4s var(--ease-echo),
+      color 0.4s var(--ease-echo);
   }
 
   .btn-primary:hover {
@@ -236,7 +413,9 @@
     background: transparent;
     color: var(--ink);
     border: 1px solid var(--hairline);
-    transition: border-color 0.4s var(--ease-echo), color 0.4s var(--ease-echo);
+    transition:
+      border-color 0.4s var(--ease-echo),
+      color 0.4s var(--ease-echo);
   }
 
   .btn-secondary:hover {
@@ -255,8 +434,8 @@
 
 .grid-bg {
   background-image:
-    linear-gradient(to right, rgb(237 231 220 / 3.5%) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(237 231 220 / 3.5%) 1px, transparent 1px);
+    linear-gradient(to right, rgb(var(--ink-rgb) / 3.5%) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(var(--ink-rgb) / 3.5%) 1px, transparent 1px);
   background-size: 64px 64px;
 }
 
@@ -270,14 +449,18 @@
 }
 
 .shimmer {
-  background: linear-gradient(90deg, transparent, rgb(237 231 220 / 6%), transparent);
+  background: linear-gradient(90deg, transparent, rgb(var(--ink-rgb) / 6%), transparent);
   background-size: 200% 100%;
   animation: shimmer 2s infinite;
 }
 
 @keyframes shimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
 }
 
 .typewriter-cursor::after {
@@ -287,8 +470,13 @@
 }
 
 @keyframes blink {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0; }
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
 }
 
 /* Duotone wash over the hero portrait: teal in the shadows, amber in the light. */
@@ -312,6 +500,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  .shimmer, .typewriter-cursor::after { animation: none; }
+  html {
+    scroll-behavior: auto;
+  }
+  .shimmer,
+  .typewriter-cursor::after {
+    animation: none;
+  }
 }
