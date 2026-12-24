@@ -5,6 +5,9 @@
  * LLM layer replaces: `answer()` keeps its signature, and `retrieveContext()`
  * from ./retrieve supplies the grounding. Nothing here invents a fact — when
  * the data does not cover a question, the reply says so and points at email.
+ *
+ * Voice: write like a person who knows him, not like a table. Facts come from
+ * the data; the sentences around them are written here.
  */
 import {
   contact,
@@ -20,6 +23,7 @@ import {
 } from '@/lib/bot/knowledge';
 import { detectIntent, retrieve, techInQuery } from '@/lib/bot/retrieve';
 import { asset } from '@/lib/utils';
+import type { Experience, Project, Skill } from '@/types';
 
 export interface BotLink {
   label: string;
@@ -34,10 +38,16 @@ export interface BotReply {
   grounded: boolean;
 }
 
-export const STARTER_CHIPS = ['Tech stack', 'Current role', 'Best projects', 'How to contact'];
+export const STARTER_CHIPS = [
+  'What does he work in?',
+  'Where is he now?',
+  'Best projects',
+  'Contact',
+];
 
-const MAIL: BotLink = { label: 'Email Shazib', href: `mailto:${contact.email}` };
+const MAIL: BotLink = { label: `Email ${contact.email}`, href: `mailto:${contact.email}` };
 
+/** "a, b and c" — with an optional cap and a natural tail. */
 function list(items: string[], max = 4): string {
   const shown = items.slice(0, max);
   const rest = items.length - shown.length;
@@ -46,30 +56,55 @@ function list(items: string[], max = 4): string {
   return rest > 0 ? `${joined}, plus ${rest} more` : joined;
 }
 
+const levels = (arr: Skill[]) => arr.map((s) => `${s.name} (${s.level}%)`).join(', ');
+const cat = (c: Skill['category']) => skills.filter((s) => s.category === c);
+
+function humanProject(p: Project): string {
+  const when = p.year ? `, ${p.year}` : '';
+  const out = [`${p.title}${when} — ${p.description}`];
+  out.push(`He built it with ${list(p.technologies, 4)}.`);
+  const hl = p.highlights.slice(0, 3);
+  if (hl.length) out.push(`A few things it does:\n${hl.map((h) => `— ${h}`).join('\n')}`);
+  if (p.status === 'prototype') {
+    out.push(`It's a working prototype rather than a live production system.`);
+  }
+  return out.join('\n\n');
+}
+
+function humanExperience(e: Experience): string {
+  const acts = e.description.slice(0, 4);
+  const more = e.description.length > 4 ? '\n\nThere\u2019s more besides.' : '';
+  const head = e.current
+    ? `He's been at ${e.company} since ${e.period.split('–')[0].trim()}, as ${e.role}.`
+    : `He was ${e.role} at ${e.company}, ${e.period}.`;
+  const body = e.current ? `What he's on there:` : `What he did there:`;
+  return `${head}\n\n${body}\n${acts.map((a) => `— ${a}`).join('\n')}${more}`;
+}
+
 function techAnswer(keys: string[]): BotReply {
   const parts: string[] = [];
   const links: BotLink[] = [];
+
   for (const key of keys.slice(0, 2)) {
     const u = techUsage(key);
     const name = displayTech(key);
     if (!u.skill && u.projects.length === 0 && u.experiences.length === 0) continue;
 
     const lead = u.skill
-      ? `Yes — ${name} is one of his listed skills, at ${u.skill.level}% (${u.skill.category}).`
-      : `Yes — he's used ${name}, though it isn't one of his headline skills.`;
+      ? `Yes, ${name} is one of his core skills — he rates it ${u.skill.level}%.`
+      : `Yes, he's worked with ${name}, though it's not one of the skills he leads with.`;
 
     const where: string[] = [];
-    if (u.experiences.length) {
+    if (u.experiences.length)
       where.push(
         `at ${list(
           u.experiences.map((e) => e.company),
           3,
         )}`,
       );
-    }
     if (u.projects.length) {
       where.push(
-        `in ${u.projects.length} project${u.projects.length > 1 ? 's' : ''} — ${list(
+        `across ${u.projects.length} project${u.projects.length > 1 ? 's' : ''} — ${list(
           u.projects.map((p) => p.title),
           3,
         )}`,
@@ -81,20 +116,18 @@ function techAnswer(keys: string[]): BotReply {
     if (live?.live) links.push({ label: `See ${live.title}`, href: live.live });
   }
 
-  if (parts.length === 0) {
-    return missing(`I don't have anything on that in his portfolio data.`);
-  }
+  if (parts.length === 0) return missing(`I don't have anything on that.`);
   return {
-    text: parts.join('\n\n'),
+    text: `${parts.join('\n\n')}\n\nWant me to go into one of those?`,
     links,
-    chips: ['Show me that project', 'What else does he use?', 'How to contact'],
+    chips: ['Tell me about that project', 'What else does he use?', 'Contact'],
     grounded: true,
   };
 }
 
 function missing(reason: string): BotReply {
   return {
-    text: `${reason}\n\nI only answer from what's published on this site, so I'd rather not guess. Shazib can tell you directly.`,
+    text: `${reason} I only go on what's published here, and I'd rather not guess at something like that.\n\nShazib can answer it properly — his email's below.`,
     links: [MAIL],
     chips: STARTER_CHIPS,
     grounded: false,
@@ -103,180 +136,172 @@ function missing(reason: string): BotReply {
 
 export function answer(query: string): BotReply {
   const q = query.trim();
-  if (!q) {
-    return { text: 'Ask me anything about his work.', chips: STARTER_CHIPS, grounded: true };
-  }
+  if (!q) return { text: 'Ask me anything about his work.', chips: STARTER_CHIPS, grounded: true };
 
   const intent = detectIntent(q);
 
   if (intent === 'greeting') {
     return {
-      text: `Hello. I answer questions about Shazib's work — his stack, his experience, the things he's built, and how to reach him.\n\nWhat would you like to know?`,
+      text: `Hello. I can tell you about Shazib's work — what he builds, where he's worked, and how to get hold of him.\n\nWhat would you like to know?`,
       chips: STARTER_CHIPS,
       grounded: true,
     };
   }
 
-  // Honest gaps: the data genuinely does not contain these.
-  if (intent === 'rate') {
-    return missing(`His rate isn't published here.`);
-  }
-  if (intent === 'education') {
-    return missing(`His education isn't listed on this site.`);
-  }
+  if (intent === 'rate') return missing(`His rate isn't published here.`);
+  if (intent === 'education') return missing(`His education isn't on the site.`);
 
   if (intent === 'resume') {
     return {
-      text: `His CV is on the site — the Download CV button in the intro, or the link below.`,
+      text: `You can grab his CV from the site — there's a Download CV button up in the intro, or just use the link below.`,
       links: [{ label: 'Download CV', href: asset(contact.resume) }, MAIL],
-      chips: ['Current role', 'Tech stack', 'How to contact'],
+      chips: ['Where is he now?', 'What does he work in?', 'Contact'],
       grounded: true,
     };
   }
 
   if (intent === 'contact') {
     return {
-      text: `Email is best: ${contact.email}\nPhone: ${contact.phone}\nBased in ${contact.location}.`,
+      text: `Email is the best way to reach him: ${contact.email}. If you'd rather call, the number on the site is ${contact.phone}.\n\nHe's in ${contact.location}, so GMT+6 — bear that in mind if you're calling from Europe or the US.`,
       links: [MAIL, ...socials.map((s) => ({ label: s.label, href: s.href }))],
-      chips: ['Is he available?', 'Current role', 'Best projects'],
+      chips: ['Is he available?', 'Where is he now?', 'Best projects'],
       grounded: true,
     };
   }
 
   if (intent === 'availability') {
     return {
-      text: `Yes — he's open to new opportunities. He's currently ${currentRole.role} at ${currentRole.company} (${currentRole.period}), and based in ${contact.location}, so GMT+6 and open to remote.\n\nEmail is the fastest way to start a conversation.`,
+      text: `Yes — he's open to new opportunities. He's working as ${currentRole.role} at ${currentRole.company} at the moment, and he's based in ${contact.location}, so GMT+6 and happy to work remotely.\n\nEmail is the quickest way to start that conversation.`,
       links: [MAIL],
-      chips: ['How to contact', 'Tech stack', 'Best projects'],
+      chips: ['Contact', 'What does he work in?', 'Best projects'],
       grounded: true,
     };
   }
 
   if (intent === 'current') {
     return {
-      text: [
-        `${currentRole.role} at ${currentRole.company}, ${currentRole.period}.`,
-        ...currentRole.description.map((d) => `• ${d}`),
-      ].join('\n'),
-      chips: ['Earlier roles', 'Tech stack', 'Is he available?'],
+      text: humanExperience(currentRole),
+      chips: ['Where did he work before?', 'What does he work in?', 'Is he available?'],
       grounded: true,
     };
   }
 
   if (intent === 'location') {
     return {
-      text: `${contact.location} — GMT+6, and open to remote work.`,
-      chips: ['Is he available?', 'How to contact', 'Current role'],
+      text: `He's in ${contact.location} — that's GMT+6. He's open to remote work, so distance isn't really the issue it used to be.`,
+      chips: ['Is he available?', 'Contact', 'Where is he now?'],
       grounded: true,
     };
   }
 
   if (intent === 'years') {
+    const first = experiences[experiences.length - 1];
     return {
-      text: `${yearsExperience} years, across ${experiences.length} companies — ${list(
+      text: `${yearsExperience} years. He started at ${first.company} back in ${first.period.split('–')[0].trim()}, and he's worked at ${experiences.length} companies in that time — ${list(
         experiences.map((e) => e.company),
         3,
-      )}. The earliest role on the site starts ${experiences[experiences.length - 1].period.split('–')[0].trim()}.`,
-      chips: ['Work history', 'Tech stack', 'Best projects'],
+      )}.`,
+      chips: ['Walk me through his roles', 'What does he work in?', 'Best projects'],
       grounded: true,
     };
   }
 
   if (intent === 'positioning') {
-    const avg = (c: string) => {
-      const inCat = skills.filter((s) => s.category === c);
-      return inCat.reduce((n, s) => n + s.level, 0) / (inCat.length || 1);
-    };
-    const be = skills.filter((s) => s.category === 'backend');
-    const fe = skills.filter((s) => s.category === 'frontend');
+    const be = cat('backend');
+    const fe = cat('frontend');
+    const avg = (arr: Skill[]) =>
+      Math.round(arr.reduce((n, s) => n + s.level, 0) / (arr.length || 1));
     return {
-      text: `Full stack, weighted to the back end — backend averages ${Math.round(avg('backend'))}% against ${Math.round(avg('frontend'))}% on the front.\n\nBackend: ${be
-        .map((s) => `${s.name} ${s.level}%`)
-        .join(
-          ', ',
-        )}\nFrontend: ${fe.map((s) => `${s.name} ${s.level}%`).join(', ')}\n\nIn practice he builds the Laravel API and the React client that consumes it.`,
-      chips: ['Best projects', 'Current role', 'How to contact'],
+      text: `Full stack, but the back end is where he's strongest — his backend skills average ${avg(be)}% against ${avg(fe)}% on the front.\n\nIn practice that means he writes the Laravel API and then builds the React client that consumes it, rather than doing one half and handing the other off.`,
+      chips: ['Best projects', 'Where is he now?', 'Contact'],
       grounded: true,
     };
   }
 
   if (intent === 'domains') {
     return {
-      text: [
-        `${systemsBuilt.length} kinds of system, across ${projects.length} projects on the site:`,
-        ...systemsBuilt.map((s) => `• ${s.title} — ${s.description}`),
-      ].join('\n'),
-      chips: ['Best projects', 'Tech stack', 'How to contact'],
+      text: `Quite a spread — ${systemsBuilt.length} kinds of system across ${projects.length} projects. ${list(
+        systemsBuilt.map((s) => s.title),
+        8,
+      )}.\n\nThe one he's deepest in right now is micro-finance — that's his full-time work at ${currentRole.company}. Ask me about any of the others.`,
+      chips: ['Micro-finance work', 'Best projects', 'Contact'],
       grounded: true,
     };
   }
 
-  // A named technology beats a generic list question.
   const tech = techInQuery(q);
   if (tech.length) return techAnswer(tech);
 
-  // A strong hit on a named project or company beats a generic list too.
   const hits = retrieve(q, 3);
   if (hits.length && hits[0].score >= 6) {
     const top = hits[0].entry;
+    const id = top.id.split(':')[1];
+    let text = top.text;
+    if (top.kind === 'project') {
+      const p = projects.find((x) => x.id === id);
+      if (p) text = humanProject(p);
+    } else if (top.kind === 'experience') {
+      const e = experiences.find(
+        (x) =>
+          x.company
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-|-$/g, '') === id,
+      );
+      if (e) text = humanExperience(e);
+    }
     return {
-      text: top.text,
+      text,
       links: top.href ? [{ label: `Open ${top.title}`, href: top.href }] : undefined,
-      chips: ['What did he use?', 'Other projects', 'How to contact'],
+      chips: ['What did he use?', 'Other projects', 'Contact'],
       grounded: true,
     };
   }
 
   if (intent === 'projects_all') {
-    const featured = projects.filter((p) => p.featured);
+    const featured = projects.filter((p) => p.featured).slice(0, 3);
     return {
-      text: [
-        `${projects.length} projects are on the site. The featured ones:`,
-        ...featured.map((p) => `• ${p.title} — ${p.description}`),
-      ].join('\n'),
-      chips: [featured[0]?.title ?? 'Tech stack', 'What does he build?', 'How to contact'],
+      text: `There are ${projects.length} on the site. The ones he'd lead with:\n\n${featured
+        .map((p) => `${p.title} — ${p.description}`)
+        .join('\n\n')}\n\nAsk me about any of them by name and I'll go deeper.`,
+      chips: [featured[0]?.title ?? 'Contact', 'What else has he built?', 'Contact'],
       grounded: true,
     };
   }
 
   if (intent === 'skills_all') {
-    const byCat = ['backend', 'frontend', 'database', 'devops', 'tools'] as const;
     return {
-      text: byCat
-        .map((c) => {
-          const inCat = skills.filter((s) => s.category === c);
-          return inCat.length
-            ? `${c[0].toUpperCase()}${c.slice(1)}: ${inCat.map((s) => `${s.name} ${s.level}%`).join(', ')}`
-            : '';
-        })
-        .filter(Boolean)
-        .join('\n'),
-      chips: ['Where has he used Laravel?', 'Best projects', 'Current role'],
+      text: `His core is the back end — ${levels(cat('backend'))}.\n\nOn the front end he works in ${levels(cat('frontend'))}. For data it's ${levels(cat('database'))}, and for infrastructure and tooling, ${levels([...cat('devops'), ...cat('tools')])}.\n\nDay to day though, it's Laravel and React over REST APIs.`,
+      chips: ['Where has he used Laravel?', 'Best projects', 'Where is he now?'],
       grounded: true,
     };
   }
 
   if (intent === 'experience') {
     return {
-      text: experiences.map((e) => `• ${e.role}, ${e.company} (${e.period})`).join('\n'),
-      chips: ['Current role', 'Best projects', 'Tech stack'],
+      text: `${experiences.length} companies over ${yearsExperience} years.\n\n${experiences
+        .map((e) =>
+          e.current
+            ? `Right now: ${e.role} at ${e.company}, since ${e.period.split('–')[0].trim()}.`
+            : `Before that: ${e.role} at ${e.company}, ${e.period}.`,
+        )
+        .join('\n')}\n\nAsk about any of them and I'll tell you what he did there.`,
+      chips: ['Where is he now?', 'Best projects', 'What does he work in?'],
       grounded: true,
     };
   }
 
   if (intent === 'who') {
     return {
-      text: `Shahriyar Shazib — Full Stack Developer with ${yearsExperience} years building production systems, currently ${currentRole.role} at ${currentRole.company}.\n\nHe works mainly in Laravel and React over REST APIs, on MySQL. The domains he's shipped in: ${list(
-        systemsBuilt.map((s) => s.title.replace(/ (Systems|Platforms|Solutions)$/, '')),
+      text: `Shahriyar Shazib — a full stack developer with ${yearsExperience} years behind him, currently ${currentRole.role} at ${currentRole.company}.\n\nHe works mainly in Laravel and React, over REST APIs on MySQL. The kinds of thing he's shipped: ${list(
+        systemsBuilt.map((s) => s.title),
         4,
-      )}.`,
-      chips: ['Tech stack', 'Best projects', 'Is he available?'],
+      )}.\n\nAnything in particular you want to dig into?`,
+      chips: ['What does he work in?', 'Best projects', 'Is he available?'],
       grounded: true,
     };
   }
 
-  // "Do you know X?" where X is nothing in the data. Saying which stack he
-  // DOES have is far more useful than a bare "no".
   if (
     /\b(do(es)? (you|he) know|know|used|worked with|experience (with|in)|familiar with|comfortable with)\b/i.test(
       q,
@@ -284,14 +309,13 @@ export function answer(query: string): BotReply {
   ) {
     const top = skills.filter((s) => s.level >= 85).map((s) => s.name);
     return {
-      text: `That isn't in his published stack. What the site does list: ${list(top, 6)}.\n\nIf he's picked it up since, he's the one to ask.`,
+      text: `That one isn't in his published stack. What he does work in: ${list(top, 6)}.\n\nIf he's picked it up since the site was last updated, he'd be the one to ask.`,
       links: [MAIL],
       chips: STARTER_CHIPS,
       grounded: false,
     };
   }
 
-  // Weaker match — still grounded, just less certain.
   if (hits.length && hits[0].score >= 4) {
     return {
       text: hits[0].entry.text,
@@ -303,5 +327,5 @@ export function answer(query: string): BotReply {
     };
   }
 
-  return missing(`I don't have an answer for that.`);
+  return missing(`I don't have an answer for that one.`);
 }
