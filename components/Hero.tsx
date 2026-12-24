@@ -115,13 +115,16 @@ function CornerMeta({
   className,
   lines,
   align = 'left',
+  id,
 }: {
   className: string;
   lines: [string, string];
   align?: 'left' | 'right';
+  /** Lets the chat launcher find this block and sit clear of it. */
+  id?: string;
 }) {
   return (
-    <div className={`pointer-events-none absolute z-50 flex flex-col gap-1 ${className}`}>
+    <div id={id} className={`pointer-events-none absolute z-50 flex flex-col gap-1 ${className}`}>
       <span className={`label ${align === 'right' ? 'text-right' : ''}`}>{lines[0]}</span>
       <span
         className={`font-display text-sm tracking-display text-ink ${
@@ -487,6 +490,7 @@ export default function Hero() {
               opposite corner — the two ran together as one line. The status
               is the more useful of the two, so this one stands down there. */}
           <CornerMeta
+            id="hero-corner-right"
             className="bottom-10 right-5 hidden min-[360px]:flex sm:bottom-14 sm:right-8 lg:right-12"
             lines={['Currently', 'Analyzen Bangladesh']}
             align="right"

@@ -9,6 +9,12 @@ import { whatsappHref, WHATSAPP_PREFILL } from '@/lib/links';
 import { cn } from '@/lib/utils';
 import WhatsAppGlyph from './icons/WhatsAppGlyph';
 
+/** Mirror the Tailwind bottom offsets the cluster falls back to. */
+const BASE_BOTTOM = 20;
+const BASE_BOTTOM_SM = 32;
+/** Breathing room between the cluster and the hero's corner block. */
+const GAP = 16;
+
 interface Message {
   id: number;
   role: 'user' | 'bot';
@@ -32,13 +38,16 @@ export default function ChatWidget() {
   const [messages, setMessages] = useState<Message[]>([GREETING]);
   const [draft, setDraft] = useState('');
   const [thinking, setThinking] = useState(false);
-  // The hero's bottom-right corner metadata sits exactly where the launcher
-  // does, so the launcher waits until the visitor is past the hero stage.
-  const [pastHero, setPastHero] = useState(false);
+  // The hero holds "Currently / Analyzen Bangladesh" in the bottom-right
+  // corner through its whole portal animation - the same corner this cluster
+  // wants. Rather than hide the cluster until the visitor scrolls past, sit it
+  // just above that block for as long as the block is on screen.
+  const [bottom, setBottom] = useState(BASE_BOTTOM_SM);
 
   const nextId = useRef(1);
   const inputRef = useRef<HTMLInputElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const clusterRef = useRef<HTMLDivElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Keep the newest message in view.
@@ -64,13 +73,26 @@ export default function ChatWidget() {
   useEffect(() => () => void (timer.current && clearTimeout(timer.current)), []);
 
   useEffect(() => {
-    const onScroll = () => setPastHero(window.scrollY > window.innerHeight * 0.7);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
+    const place = () => {
+      const base = window.innerWidth >= 640 ? BASE_BOTTOM_SM : BASE_BOTTOM;
+      const corner = document.getElementById('hero-corner-right');
+      const el = clusterRef.current;
+      if (!corner || !el) return setBottom(base);
+      const r = corner.getBoundingClientRect();
+      // Where the cluster sits when it isn't stepping aside.
+      const restTop = window.innerHeight - base - el.offsetHeight;
+      // Only step aside while that block would actually sit under the cluster.
+      // Tracking it for as long as it was on screen drove the cluster off the
+      // top of the viewport once the block scrolled up past the fold.
+      const collides = r.bottom > restTop && r.top < window.innerHeight;
+      setBottom(collides ? Math.max(base, window.innerHeight - r.top + GAP) : base);
+    };
+    place();
+    window.addEventListener('scroll', place, { passive: true });
+    window.addEventListener('resize', place);
     return () => {
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
+      window.removeEventListener('scroll', place);
+      window.removeEventListener('resize', place);
     };
   }, []);
 
@@ -112,49 +134,58 @@ export default function ChatWidget() {
 
   return (
     <>
-      {/* Launcher cluster. WhatsApp drops out while the panel is open, so the
-          panel never has to dodge a second button. */}
-      {(pastHero || open) && (
-        <div className="fixed bottom-5 right-5 z-[60] flex flex-col items-end gap-3 sm:bottom-8 sm:right-8">
-          {!open && (
-            <a
-              href={whatsappHref(WHATSAPP_PREFILL)}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Message Shazib on WhatsApp"
-              title="Message on WhatsApp"
-              className={cn(
-                'glass flex h-11 w-11 items-center justify-center transition-colors duration-300',
-                'hover:border-[color:var(--amber)] focus-visible:outline-none',
-                'focus-visible:ring-1 focus-visible:ring-[color:var(--amber)]',
-              )}
-            >
-              <WhatsAppGlyph className="h-[18px] w-[18px] text-[#25D366]" />
-            </a>
-          )}
-
-          <button
-            type="button"
-            onClick={() => setOpen((o) => !o)}
-            aria-expanded={open}
-            aria-controls="portfolio-assistant"
-            aria-label={open ? 'Close the assistant' : 'Ask about Shazib'}
+      {/* Launcher cluster. Laid out in a row, not a stack: on a 375px hero the
+          gap between the tech list and the status row is only ~111px, which a
+          two-button stack (99px) all but fills. WhatsApp drops out while the
+          panel is open, so the panel never has to dodge a second button. */}
+      <div
+        ref={clusterRef}
+        style={{ bottom: open ? undefined : bottom }}
+        className={cn(
+          'fixed right-5 z-[60] flex flex-row items-center gap-3 sm:right-8',
+          'motion-safe:transition-[bottom] motion-safe:duration-300 ease-echo',
+          // Open: back to the corner, which is where the panel is anchored.
+          open && 'bottom-5 sm:bottom-8',
+        )}
+      >
+        {!open && (
+          <a
+            href={whatsappHref(WHATSAPP_PREFILL)}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Message Shazib on WhatsApp"
+            title="Message on WhatsApp"
             className={cn(
-              'flex items-center gap-2.5 px-4 py-3',
-              'glass text-ink transition-colors duration-300',
+              'glass flex h-11 w-11 items-center justify-center transition-colors duration-300',
               'hover:border-[color:var(--amber)] focus-visible:outline-none',
               'focus-visible:ring-1 focus-visible:ring-[color:var(--amber)]',
             )}
           >
-            {open ? (
-              <X className="h-4 w-4" aria-hidden="true" />
-            ) : (
-              <MessageSquare className="h-4 w-4 text-amber" aria-hidden="true" />
-            )}
-            <span className="label !text-ink-sec">{open ? 'Close' : 'Ask'}</span>
-          </button>
-        </div>
-      )}
+            <WhatsAppGlyph className="h-[18px] w-[18px] text-[#25D366]" />
+          </a>
+        )}
+
+        <button
+          type="button"
+          onClick={() => setOpen((o) => !o)}
+          aria-expanded={open}
+          aria-controls="portfolio-assistant"
+          aria-label={open ? 'Close the assistant' : 'Ask about Shazib'}
+          className={cn(
+            'flex items-center gap-2.5 px-4 py-3',
+            'glass text-ink transition-colors duration-300',
+            'hover:border-[color:var(--amber)] focus-visible:outline-none',
+            'focus-visible:ring-1 focus-visible:ring-[color:var(--amber)]',
+          )}
+        >
+          {open ? (
+            <X className="h-4 w-4" aria-hidden="true" />
+          ) : (
+            <MessageSquare className="h-4 w-4 text-amber" aria-hidden="true" />
+          )}
+          <span className="label !text-ink-sec">{open ? 'Close' : 'Ask'}</span>
+        </button>
+      </div>
 
       <AnimatePresence>
         {open && (
