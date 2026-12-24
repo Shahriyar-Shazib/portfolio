@@ -168,7 +168,7 @@ export default function ChatWidget() {
                       className={cn(
                         'whitespace-pre-wrap text-sm leading-relaxed',
                         m.role === 'user' && 'text-ink-sec',
-                        m.role === 'bot' && (m.grounded ? 'text-readable' : 'text-ink-faint'),
+                        m.role === 'bot' && 'text-readable',
                       )}
                     >
                       {m.text}

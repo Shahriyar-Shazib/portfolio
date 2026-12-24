@@ -45,7 +45,19 @@ export const STARTER_CHIPS = [
   'Contact',
 ];
 
-const MAIL: BotLink = { label: `Email ${contact.email}`, href: `mailto:${contact.email}` };
+const MAIL: BotLink = { label: 'Email', href: `mailto:${contact.email}` };
+
+/**
+ * Shown whenever the bot cannot ground an answer. A dead end is the moment a
+ * visitor is most likely to leave, so it carries the full contact details
+ * rather than only a link.
+ */
+const CONTACT_BLOCK = [
+  `Shazib can answer it properly:`,
+  `— Email: ${contact.email}`,
+  `— Phone: ${contact.phone}`,
+  `— Based in ${contact.location} (GMT+6)`,
+].join('\n');
 
 /** "a, b and c" — with an optional cap and a natural tail. */
 function list(items: string[], max = 4): string {
@@ -127,8 +139,8 @@ function techAnswer(keys: string[]): BotReply {
 
 function missing(reason: string): BotReply {
   return {
-    text: `${reason} I only go on what's published here, and I'd rather not guess at something like that.\n\nShazib can answer it properly — his email's below.`,
-    links: [MAIL],
+    text: `${reason} I only go on what's on this site, and I'd rather not guess at something like that.\n\n${CONTACT_BLOCK}`,
+    links: [MAIL, ...socials.map((x) => ({ label: x.label, href: x.href }))],
     chips: STARTER_CHIPS,
     grounded: false,
   };
@@ -309,8 +321,8 @@ export function answer(query: string): BotReply {
   ) {
     const top = skills.filter((s) => s.level >= 85).map((s) => s.name);
     return {
-      text: `That one isn't in his published stack. What he does work in: ${list(top, 6)}.\n\nIf he's picked it up since the site was last updated, he'd be the one to ask.`,
-      links: [MAIL],
+      text: `That one isn't in his published stack. What he does work in: ${list(top, 6)}.\n\nIf he's picked it up since the site was last updated, he'd be the one to ask.\n\n${CONTACT_BLOCK}`,
+      links: [MAIL, ...socials.map((x) => ({ label: x.label, href: x.href }))],
       chips: STARTER_CHIPS,
       grounded: false,
     };
