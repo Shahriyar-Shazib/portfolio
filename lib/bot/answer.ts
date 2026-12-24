@@ -22,6 +22,7 @@ import {
   yearsExperience,
 } from '@/lib/bot/knowledge';
 import { detectIntent, retrieve, techInQuery } from '@/lib/bot/retrieve';
+import { whatsappHref, WHATSAPP_PREFILL } from '@/lib/links';
 import { asset } from '@/lib/utils';
 import type { Experience, Project, Skill } from '@/types';
 
@@ -53,12 +54,7 @@ const PHONE: BotLink = { label: 'Call', href: `tel:${contact.phone.replace(/\s+/
  * their behalf. The prefill is only so Shazib can see where the lead came from.
  * NOTE: derived from contact.phone, i.e. assumes WhatsApp is on that number.
  */
-const WHATSAPP: BotLink = {
-  label: 'WhatsApp',
-  href: `https://wa.me/${contact.phone.replace(/\D/g, '')}?text=${encodeURIComponent(
-    'Hi Shazib — I came from your portfolio site.',
-  )}`,
-};
+const WHATSAPP: BotLink = { label: 'WhatsApp', href: whatsappHref(WHATSAPP_PREFILL) };
 
 /**
  * Shown whenever the bot cannot ground an answer. A dead end is the moment a
