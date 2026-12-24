@@ -9,6 +9,7 @@ import SystemsBuilt from '@/components/SystemsBuilt';
 import GitHubActivity from '@/components/GitHubActivity';
 import Contact from '@/components/Contact';
 import Footer from '@/components/Footer';
+import ChatWidget from '@/components/ChatWidget';
 
 export default function Home() {
   return (
@@ -24,6 +25,7 @@ export default function Home() {
       <GitHubActivity />
       <Contact />
       <Footer />
+      <ChatWidget />
     </main>
   );
 }
