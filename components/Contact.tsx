@@ -1,8 +1,11 @@
 'use client';
 
 import { motion, useReducedMotion } from 'framer-motion';
+import type { ComponentType, SVGProps } from 'react';
 import { Mail, MapPin, Github, Linkedin, PhoneCall, Gitlab, ArrowUpRight } from 'lucide-react';
 import { contact } from '@/lib/data';
+import { whatsappHref, WHATSAPP_PREFILL } from '@/lib/links';
+import WhatsAppGlyph from './icons/WhatsAppGlyph';
 import SectionHeader from './SectionHeader';
 
 const EASE = [0.2, 0.8, 0.2, 1] as const;
@@ -16,9 +19,24 @@ const EASE = [0.2, 0.8, 0.2, 1] as const;
  * ever wired up to a handler that actually posts somewhere.
  */
 
-const DETAILS = [
+interface Detail {
+  icon: ComponentType<SVGProps<SVGSVGElement>>;
+  label: string;
+  value: string;
+  href: string | null;
+  external?: boolean;
+}
+
+const DETAILS: Detail[] = [
   { icon: Mail, label: 'Email', value: contact.email, href: `mailto:${contact.email}` },
   { icon: PhoneCall, label: 'Mobile', value: contact.phone, href: `tel:${contact.phone}` },
+  {
+    icon: WhatsAppGlyph,
+    label: 'WhatsApp',
+    value: 'Message on WhatsApp',
+    href: whatsappHref(WHATSAPP_PREFILL),
+    external: true,
+  },
   { icon: MapPin, label: 'Location', value: contact.location, href: null },
 ];
 
@@ -50,7 +68,7 @@ function Row({
   href,
   external,
 }: {
-  icon: typeof Mail;
+  icon: ComponentType<SVGProps<SVGSVGElement>>;
   label: string;
   value: string;
   href?: string | null;
@@ -141,10 +159,22 @@ export default function Contact() {
               <Row key={label} icon={icon} label={label} value={sub} href={href} external />
             ))}
 
-            <a href={`mailto:${contact.email}`} className="btn-primary mt-10">
-              <Mail className="h-4 w-4" />
-              Send an Email
-            </a>
+            <div className="mt-10 flex flex-wrap gap-3">
+              <a href={`mailto:${contact.email}`} className="btn-primary">
+                <Mail className="h-4 w-4" aria-hidden="true" />
+                Send an Email
+              </a>
+              <a
+                href={whatsappHref(WHATSAPP_PREFILL)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-secondary"
+              >
+                <WhatsAppGlyph className="h-4 w-4" aria-hidden="true" />
+                WhatsApp
+                <span className="sr-only">(opens in a new tab)</span>
+              </a>
+            </div>
           </motion.div>
         </div>
       </div>
