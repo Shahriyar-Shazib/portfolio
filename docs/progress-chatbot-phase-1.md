@@ -118,3 +118,5 @@ allowance degrades the answers rather than showing a broken bot.
 | 1 | Knowledge index, retrieval, answer composition, widget; 5 logic bugs fixed |
 | 2 | Launcher scroll-gated — it was sitting on the hero's corner metadata; header labels stacked, they wrapped to four lines at 23rem |
 | 3 | Answers rewritten in a human voice — they read as table dumps. Exposed two bugs: lowercasing a first character to splice it mid-sentence mangled proper nouns (`Bangla`→`bangla`, `RESTful`→`rESTful`), and "he's been at 3 companies since" named the first company among those that came after it |
+| 4 | Replies the bot can't ground now carry email, phone and location in the message itself, plus GitHub/GitLab/LinkedIn. Exposed an accessibility bug: those replies were styled `--ink-faint`, which `globals.css` documents as failing WCAG AA for body text — now `--readable` like every other reply |
+| 5 | `tel:` Call button added beside Email on every contact path, so it dials straight from a phone |

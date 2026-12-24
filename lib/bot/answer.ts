@@ -46,6 +46,8 @@ export const STARTER_CHIPS = [
 ];
 
 const MAIL: BotLink = { label: 'Email', href: `mailto:${contact.email}` };
+/** tel: so it dials straight from a phone, where most of this traffic is. */
+const PHONE: BotLink = { label: 'Call', href: `tel:${contact.phone.replace(/\s+/g, '')}` };
 
 /**
  * Shown whenever the bot cannot ground an answer. A dead end is the moment a
@@ -140,7 +142,7 @@ function techAnswer(keys: string[]): BotReply {
 function missing(reason: string): BotReply {
   return {
     text: `${reason} I only go on what's on this site, and I'd rather not guess at something like that.\n\n${CONTACT_BLOCK}`,
-    links: [MAIL, ...socials.map((x) => ({ label: x.label, href: x.href }))],
+    links: [MAIL, PHONE, ...socials.map((x) => ({ label: x.label, href: x.href }))],
     chips: STARTER_CHIPS,
     grounded: false,
   };
@@ -166,7 +168,7 @@ export function answer(query: string): BotReply {
   if (intent === 'resume') {
     return {
       text: `You can grab his CV from the site — there's a Download CV button up in the intro, or just use the link below.`,
-      links: [{ label: 'Download CV', href: asset(contact.resume) }, MAIL],
+      links: [{ label: 'Download CV', href: asset(contact.resume) }, MAIL, PHONE],
       chips: ['Where is he now?', 'What does he work in?', 'Contact'],
       grounded: true,
     };
@@ -175,7 +177,7 @@ export function answer(query: string): BotReply {
   if (intent === 'contact') {
     return {
       text: `Email is the best way to reach him: ${contact.email}. If you'd rather call, the number on the site is ${contact.phone}.\n\nHe's in ${contact.location}, so GMT+6 — bear that in mind if you're calling from Europe or the US.`,
-      links: [MAIL, ...socials.map((s) => ({ label: s.label, href: s.href }))],
+      links: [MAIL, PHONE, ...socials.map((s) => ({ label: s.label, href: s.href }))],
       chips: ['Is he available?', 'Where is he now?', 'Best projects'],
       grounded: true,
     };
@@ -184,7 +186,7 @@ export function answer(query: string): BotReply {
   if (intent === 'availability') {
     return {
       text: `Yes — he's open to new opportunities. He's working as ${currentRole.role} at ${currentRole.company} at the moment, and he's based in ${contact.location}, so GMT+6 and happy to work remotely.\n\nEmail is the quickest way to start that conversation.`,
-      links: [MAIL],
+      links: [MAIL, PHONE],
       chips: ['Contact', 'What does he work in?', 'Best projects'],
       grounded: true,
     };
@@ -322,7 +324,7 @@ export function answer(query: string): BotReply {
     const top = skills.filter((s) => s.level >= 85).map((s) => s.name);
     return {
       text: `That one isn't in his published stack. What he does work in: ${list(top, 6)}.\n\nIf he's picked it up since the site was last updated, he'd be the one to ask.\n\n${CONTACT_BLOCK}`,
-      links: [MAIL, ...socials.map((x) => ({ label: x.label, href: x.href }))],
+      links: [MAIL, PHONE, ...socials.map((x) => ({ label: x.label, href: x.href }))],
       chips: STARTER_CHIPS,
       grounded: false,
     };
